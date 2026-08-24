@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">RoadGuard TW</string>
+    <string name="nav_drive">Drive</string>
+    <string name="nav_map">Map</string>
+    <string name="nav_alerts">Alerts</string>
+    <string name="nav_settings">Settings</string>
+    <string name="current_speed">Current Speed</string>
+    <string name="unit_kmh">km/h</string>
+    <string name="start_driving">Start Driving</string>
+    <string name="stop_driving">Stop Driving</string>
+    <string name="permission_title">RoadGuard TW</string>
+    <string name="permission_body">We need a few permissions to keep you safe on the road.</string>
+    <string name="location_permission">Location</string>
+    <string name="location_permission_desc">Required to detect speed cameras and provide guidance.</string>
+    <string name="notification_permission">Notifications</string>
+    <string name="notification_permission_desc">So alerts still work while using Maps or when the screen is locked.</string>
+    <string name="allow">Allow</string>
+    <string name="continue_btn">Continue</string>
+    <string name="privacy_note">All data stays on your device. No account required.</string>
+    <string name="tracking_active">Tracking active – alerts will appear here</string>
+    <string name="tracking_idle">Start tracking to receive alerts</string>
+    <string name="settings">Settings</string>
+    <string name="dark_mode">Dark Mode</string>
+    <string name="night_mode">Night Mode</string>
+    <string name="night_mode_desc">Red/amber colors – easier on eyes at night</string>
+    <string name="language">Language</string>
+    <string name="english">English</string>
+    <string name="traditional_chinese">繁體中文</string>
+    <string name="vehicle_type">Vehicle Type</string>
+    <string name="alert_distance">Alert Distance</string>
+    <string name="import_cameras">Import camera locations</string>
+    <string name="donate">Donate</string>
+    <string name="privacy_policy">Privacy Policy</string>
+    <string name="terms">Terms of Service</string>
+    <string name="no_account">No account required</string>
+    <string name="data_on_device">All data stays on your device</string>
+    <string name="map_placeholder">Map view – coming soon</string>
+    <string name="alerts_placeholder">Alert history – coming soon</string>
+    <string name="channel_alerts">RoadGuard TW Alerts</string>
+    <string name="channel_alerts_desc">Speed camera and driving alerts</string>
+    <string name="tracking_notification">Tracking active</string>
+</resources>
