@@ -1,0 +1,395 @@
+import 'dart:async';
+import 'dart:io';
+
+import 'package:flutter/widgets.dart';
+import 'package:flutter_foreground_task/flutter_foreground_task.dart';
+import 'package:geolocator/geolocator.dart';
+import 'package:permission_handler/permission_handler.dart';
+import 'package:wakelock_plus/wakelock_plus.dart';
+
+import '../alert/alert_engine.dart';
+import '../alert/voice_alerts.dart';
+import '../data/camera_repository.dart';
+import '../data/geo.dart';
+import '../models/camera.dart';
+import '../settings/app_settings.dart';
+import 'drive_state.dart';
+import 'overlay_bridge.dart';
+
+const _minMoveHeadingM = 4.0;
+
+class DriveService {
+  DriveService({
+    required this.state,
+    required this.repository,
+    required this.settings,
+    required this.startCallback,
+  });
+
+  final DriveState state;
+  final CameraRepository repository;
+  final SettingsStore settings;
+  final void Function() startCallback;
+  final VoiceAlerts voice = VoiceAlerts();
+
+  bool running = false;
+  StreamSubscription<Position>? _gpsSub;
+  AlertMemory _memory = AlertMemory();
+  Position? _lastPos;
+  double? _lastMovingHeading;
+  int _lastSpokenAt = 0;
+  DateTime _lastApplied = DateTime.now();
+  Timer? _stallTimer;
+  final StillnessTracker _still = StillnessTracker();
+
+  Future<void> start() async {
+    if (running && state.phase == DrivePhase.live) return;
+    await repository.ensureLoaded();
+    await settings.hydrate();
+    await voice.warm();
+    state.setCameraCount(repository.size);
+    state.setPhase(DrivePhase.starting, error: 'Getting location…');
+
+    final ok = await _ensurePermissions();
+    if (!ok) {
+      running = false;
+      if (state.error == null || state.error == 'Getting location…') {
+        state.setPhase(DrivePhase.starting, error: 'Tap to enable location');
+      }
+      return;
+    }
+
+    running = true;
+    _memory = AlertMemory();
+    _lastPos = null;
+    _lastMovingHeading = null;
+    _lastApplied = DateTime.now();
+    _still.reset();
+    await _startForeground();
+    await _startGps();
+    _armStallWatch();
+  }
+
+  Future<bool> _ensurePermissions() async {
+    final enabled = await Geolocator.isLocationServiceEnabled();
+    if (!enabled) {
+      state.setPhase(DrivePhase.starting, error: 'Tap to turn on Location');
+      await Geolocator.openLocationSettings();
+      return false;
+    }
+
+    var loc = await Geolocator.checkPermission();
+    if (loc == LocationPermission.denied) {
+      loc = await Geolocator.requestPermission();
+    }
+    if (loc == LocationPermission.denied) {
+      await Permission.locationWhenInUse.request();
+      loc = await Geolocator.checkPermission();
+    }
+    if (loc == LocationPermission.deniedForever) {
+      state.setPhase(DrivePhase.starting, error: 'Tap to enable location');
+      await openAppSettings();
+      return false;
+    }
+    if (loc == LocationPermission.denied) {
+      state.setPhase(DrivePhase.starting, error: 'Tap to enable location');
+      return false;
+    }
+
+    if (Platform.isAndroid) {
+      final n = await FlutterForegroundTask.checkNotificationPermission();
+      if (n != NotificationPermission.granted) {
+        await FlutterForegroundTask.requestNotificationPermission();
+      }
+    }
+    return true;
+  }
+
+  void _initForeground() {
+    FlutterForegroundTask.init(
+      androidNotificationOptions: AndroidNotificationOptions(
+        channelId: 'roadguard_quiet',
+        channelName: 'RoadguardTW drive',
+        channelDescription: 'Quiet status while detecting cameras. Not an alert.',
+        channelImportance: NotificationChannelImportance.LOW,
+        priority: NotificationPriority.LOW,
+        onlyAlertOnce: true,
+      ),
+      iosNotificationOptions: const IOSNotificationOptions(
+        showNotification: true,
+        playSound: false,
+      ),
+      foregroundTaskOptions: ForegroundTaskOptions(
+        eventAction: ForegroundTaskEventAction.repeat(1000),
+        autoRunOnBoot: false,
+        autoRunOnMyPackageReplaced: false,
+        allowWakeLock: true,
+        allowWifiLock: false,
+      ),
+    );
+  }
+
+  Future<void> _startForeground() async {
+    if (!Platform.isAndroid) return;
+    _initForeground();
+    if (await FlutterForegroundTask.isRunningService) {
+      await FlutterForegroundTask.restartService();
+      return;
+    }
+    await FlutterForegroundTask.startService(
+      serviceId: 256,
+      notificationTitle: 'RoadguardTW',
+      notificationText: 'Detecting cameras',
+      notificationInitialRoute: '/',
+      callback: startCallback,
+      serviceTypes: [ForegroundServiceTypes.location],
+    );
+  }
+
+  Future<void> _startGps() async {
+    await _stopGps();
+    try {
+      final last = await Geolocator.getLastKnownPosition();
+      if (last != null && running) _onPosition(last, stale: true);
+    } catch (_) {}
+
+    const settings = AndroidSettings(
+      accuracy: LocationAccuracy.bestForNavigation,
+      distanceFilter: 0,
+      intervalDuration: Duration(milliseconds: 400),
+      forceLocationManager: false,
+    );
+    _gpsSub = Geolocator.getPositionStream(locationSettings: settings).listen(
+      _onPosition,
+      onError: (_) {
+        if (running && state.phase != DrivePhase.live) {
+          state.setPhase(DrivePhase.starting, error: 'Getting location…');
+        }
+      },
+    );
+  }
+
+  void _onPosition(Position pos, {bool stale = false}) {
+    if (!running) return;
+
+    var speedKmh = 0.0;
+    double? heading = pos.heading.isNaN ? null : pos.heading;
+    double? movedM;
+    double? dtSec;
+
+    if (!pos.speed.isNaN && pos.speed >= 0) {
+      speedKmh = pos.speed * 3.6;
+    }
+
+    if (_lastPos != null) {
+      dtSec = pos.timestamp.difference(_lastPos!.timestamp).inMilliseconds / 1000.0;
+      final d = haversineM(_lastPos!.latitude, _lastPos!.longitude, pos.latitude, pos.longitude);
+      movedM = d;
+      if ((pos.speed.isNaN || pos.speed < 0) && dtSec > 0.4) {
+        speedKmh = (d / dtSec) * 3.6;
+      }
+      if (heading == null && d > _minMoveHeadingM) {
+        heading = bearingDeg(_lastPos!.latitude, _lastPos!.longitude, pos.latitude, pos.longitude);
+      }
+    }
+
+    speedKmh = stabilizeSpeed(speedKmh, accuracyM: pos.accuracy, movedM: movedM, dtSec: dtSec);
+    speedKmh = _still.next(
+      pos.latitude,
+      pos.longitude,
+      speedKmh,
+      pos.timestamp.millisecondsSinceEpoch,
+      stale: stale,
+    );
+    if (speedKmh == 0) {
+      heading = _lastMovingHeading;
+    } else if (heading != null) {
+      _lastMovingHeading = heading;
+    }
+
+    _lastPos = pos;
+    _lastApplied = DateTime.now();
+    if (state.phase != DrivePhase.live) state.setPhase(DrivePhase.live, clearError: true);
+
+    applyFix(GpsFix(
+      lat: pos.latitude,
+      lng: pos.longitude,
+      speedKmh: speedKmh,
+      heading: heading,
+      accuracyM: pos.accuracy,
+      timestamp: pos.timestamp.millisecondsSinceEpoch,
+    ));
+  }
+
+  void applyFix(GpsFix fix) {
+    final nearby = repository.nearby(fix.lat, fix.lng, settings.value.alertDistanceM + 40);
+    final result = evaluateAlert(
+      fix: fix,
+      nearby: nearby,
+      settings: settings.value,
+      memory: _memory,
+    );
+    final view = result.view;
+    state.applyFix(
+      speedKmh: view.speedKmh,
+      gpsBars: view.gpsBars,
+      limitKph: view.limitKph,
+      distanceM: view.distanceM,
+      camera: view.camera,
+      lowConfidence: view.lowConfidence,
+      overLimit: view.overLimit,
+      pulseOver: view.pulseOver,
+      timestamp: fix.timestamp,
+      lat: fix.lat,
+      lng: fix.lng,
+    );
+
+    if (result.voice != null) {
+      final now = DateTime.now().millisecondsSinceEpoch;
+      if (now - _lastSpokenAt > 1500) {
+        _lastSpokenAt = now;
+        voice.speak(result.voice!.text, settings.value.voiceVolume);
+      }
+    }
+
+    _syncWakeLock(view.speedKmh);
+    _syncOverlay(view);
+  }
+
+  void _armStallWatch() {
+    _stallTimer ??= Timer.periodic(const Duration(milliseconds: 400), (_) {
+      if (!running) return;
+      if (state.speedKmh <= 0) return;
+      if (DateTime.now().difference(_lastApplied).inMilliseconds < gpsStallMs) return;
+      final pos = _lastPos;
+      if (pos == null) return;
+      _still.holdAt(pos.latitude, pos.longitude, DateTime.now().millisecondsSinceEpoch);
+      applyFix(GpsFix(
+        lat: pos.latitude,
+        lng: pos.longitude,
+        speedKmh: 0,
+        heading: _lastMovingHeading,
+        accuracyM: pos.accuracy,
+        timestamp: DateTime.now().millisecondsSinceEpoch,
+      ));
+    });
+  }
+
+  Future<void> _stopGps() async {
+    await _gpsSub?.cancel();
+    _gpsSub = null;
+  }
+
+  Future<void> _syncWakeLock(int speedKmh) async {
+    final want = settings.value.keepScreenOn && running && speedKmh > 10;
+    try {
+      if (want) {
+        await WakelockPlus.enable();
+      } else {
+        await WakelockPlus.disable();
+      }
+    } catch (_) {}
+  }
+
+  void _syncOverlay(AlertViewState view) {
+    if (!Platform.isAndroid) return;
+    if (!settings.value.floatingDisplay) return;
+    OverlayBridge.update(
+      speed: view.speedKmh,
+      limit: view.limitKph,
+      dist: view.distanceM,
+      over: view.overLimit,
+    );
+  }
+
+  Future<void> applyOverlaySetting(bool on) async {
+    if (!Platform.isAndroid) return;
+    await OverlayBridge.setFloating(on);
+    if (on) {
+      await OverlayBridge.enable();
+      _syncOverlay(AlertViewState(
+        speedKmh: state.speedKmh,
+        gpsBars: state.gpsBars,
+        limitKph: state.limitKph,
+        distanceM: state.distanceM,
+        camera: state.camera,
+        lowConfidence: state.lowConfidence,
+        overLimit: state.overLimit,
+        overBy: 0,
+        pulseOver: false,
+      ));
+    } else {
+      await OverlayBridge.disable();
+    }
+  }
+
+  Future<void> onLifecycle(AppLifecycleState lifecycle) async {
+    if (lifecycle == AppLifecycleState.resumed) {
+      if (running && _gpsSub == null) {
+        await _startGps();
+        _armStallWatch();
+      }
+      return;
+    }
+    if (lifecycle == AppLifecycleState.inactive || lifecycle == AppLifecycleState.paused) {
+      if (settings.value.floatingDisplay) {
+        await OverlayBridge.setFloating(true);
+        if (!await OverlayBridge.canDraw()) {
+          await OverlayBridge.enterPip();
+        }
+      }
+      if (!settings.value.backgroundMode && !settings.value.floatingDisplay && running) {
+        await _stopGps();
+        _stallTimer?.cancel();
+        _stallTimer = null;
+        await _syncWakeLock(0);
+      }
+    }
+  }
+
+  Future<void> stop() async {
+    running = false;
+    _stallTimer?.cancel();
+    _stallTimer = null;
+    _still.reset();
+    await _stopGps();
+    await voice.silence();
+    await _syncWakeLock(0);
+    if (Platform.isAndroid) {
+      await OverlayBridge.disable();
+      if (await FlutterForegroundTask.isRunningService) {
+        await FlutterForegroundTask.stopService();
+      }
+    }
+  }
+
+  void onTaskData(Object data) {
+    if (data is! Map) return;
+    final lat = (data['lat'] as num?)?.toDouble();
+    final lng = (data['lng'] as num?)?.toDouble();
+    if (lat == null || lng == null) return;
+    final speedMps = (data['speed'] as num?)?.toDouble() ?? 0;
+    final headingRaw = (data['heading'] as num?)?.toDouble();
+    final acc = (data['accuracy'] as num?)?.toDouble();
+    final ts = (data['ts'] as num?)?.toInt() ?? DateTime.now().millisecondsSinceEpoch;
+    if (state.phase != DrivePhase.live) state.setPhase(DrivePhase.live, clearError: true);
+    var speedKmh = speedMps.isNaN || speedMps < 0 ? 0.0 : speedMps * 3.6;
+    speedKmh = stabilizeSpeed(speedKmh, accuracyM: acc);
+    speedKmh = _still.next(lat, lng, speedKmh, ts);
+    double? heading = headingRaw == null || headingRaw.isNaN ? null : headingRaw;
+    if (speedKmh == 0) {
+      heading = _lastMovingHeading;
+    } else if (heading != null) {
+      _lastMovingHeading = heading;
+    }
+    _lastApplied = DateTime.now();
+    applyFix(GpsFix(
+      lat: lat,
+      lng: lng,
+      speedKmh: speedKmh,
+      heading: heading,
+      accuracyM: acc,
+      timestamp: ts,
+    ));
+  }
+}

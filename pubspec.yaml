@@ -1,0 +1,30 @@
+name: roadguard_tw
+description: Free Taiwan driving-safety app. GPS speed + official fixed camera alerts.
+publish_to: "none"
+version: 1.2.0+2
+
+environment:
+  sdk: ">=3.12.0 <4.0.0"
+  flutter: ">=3.44.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  geolocator: ^14.0.3
+  flutter_tts: ^4.2.5
+  flutter_foreground_task: ^11.0.1
+  permission_handler: ^13.0.1
+  wakelock_plus: ^1.7.0
+  shared_preferences: ^2.5.5
+  google_fonts: ^8.2.1
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/data/cameras.json
+    - assets/images/logo.jpg

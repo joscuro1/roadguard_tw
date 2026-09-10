@@ -1,4 +1,0 @@
-[
-  {"id": "sec_001", "startLat": 25.0478, "startLng": 121.5170, "endLat": 25.0410, "endLng": 121.5450, "speedLimit": 60, "roadName": "Renai Rd Section", "lengthMeters": 2800, "bidirectional": true},
-  {"id": "sec_002", "startLat": 25.0520, "startLng": 121.5320, "endLat": 25.0610, "endLng": 121.5480, "speedLimit": 70, "roadName": "Minquan East Rd Section", "lengthMeters": 1500, "bidirectional": true}
-]

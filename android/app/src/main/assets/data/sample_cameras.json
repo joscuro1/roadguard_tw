@@ -1,8 +1,0 @@
-[
-  {"id": "cam_001", "lat": 25.0478, "lng": 121.5170, "type": "fixed", "speedLimit": 50, "roadName": "Zhongxiao East Rd", "description": "Fixed speed camera", "bidirectional": true},
-  {"id": "cam_002", "lat": 25.0410, "lng": 121.5450, "type": "section", "speedLimit": 60, "roadName": "Renai Rd Section", "description": "Section average speed", "bidirectional": true},
-  {"id": "cam_003", "lat": 25.0330, "lng": 121.5654, "type": "red_light", "speedLimit": 50, "roadName": "Xinyi Rd Intersection", "description": "Red light camera", "bidirectional": false, "direction": 90},
-  {"id": "cam_004", "lat": 25.0520, "lng": 121.5320, "type": "tech_enforcement", "roadName": "Nanjing East Rd", "description": "Tech enforcement", "bidirectional": true},
-  {"id": "cam_005", "lat": 25.0260, "lng": 121.5230, "type": "mobile", "speedLimit": 40, "roadName": "Heping East Rd", "description": "Mobile spot", "bidirectional": true},
-  {"id": "cam_006", "lat": 25.0610, "lng": 121.5480, "type": "fixed", "speedLimit": 70, "roadName": "Minquan East Rd", "description": "Fixed camera", "bidirectional": true}
-]

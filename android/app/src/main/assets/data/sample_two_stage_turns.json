@@ -1,5 +1,0 @@
-[
-  {"id": "tst_001", "lat": 25.0465, "lng": 121.5200, "roadName": "Zhongshan N. Rd", "instructionZh": "前方兩段式左轉，請進入待轉區", "instructionEn": "Two-stage left turn ahead"},
-  {"id": "tst_002", "lat": 25.0370, "lng": 121.5500, "roadName": "Dunhua S. Rd", "instructionZh": "兩段式左轉路口", "instructionEn": "Two-stage turn"},
-  {"id": "tst_003", "lat": 25.0550, "lng": 121.5300, "roadName": "Songjiang Rd", "instructionZh": "兩段式左轉", "instructionEn": "Two-stage left turn"}
-]

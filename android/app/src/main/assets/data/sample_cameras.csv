@@ -1,7 +1,0 @@
-id,lat,lng,type,speedLimit,roadName,description,bidirectional,direction
-cam_001,25.0478,121.5170,fixed,50,Zhongxiao East Rd,Fixed speed camera,true,
-cam_002,25.0410,121.5450,section,60,Renai Rd Section,Section average speed,true,
-cam_003,25.0330,121.5654,red_light,50,Xinyi Rd Intersection,Red light camera,false,90
-cam_004,25.0520,121.5320,tech_enforcement,,Nanjing East Rd,Illegal lane change,true,
-cam_005,25.0260,121.5230,mobile,40,Heping East Rd,Mobile spot,true,
-cam_006,25.0610,121.5480,fixed,70,Minquan East Rd,Fixed camera,true,

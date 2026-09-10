@@ -1,0 +1,123 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:roadguard_tw/alert/alert_engine.dart';
+import 'package:roadguard_tw/data/geo.dart';
+import 'package:roadguard_tw/models/camera.dart';
+import 'package:roadguard_tw/settings/app_settings.dart';
+
+double _north(double lat, double meters) => lat + meters / 111320.0;
+
+void main() {
+  test('haversine Jingguo approach is a few hundred metres', () {
+    final d = haversineM(24.80755, 120.95785, 24.805037, 120.95555);
+    expect(d, greaterThan(200));
+    expect(d, lessThan(500));
+  });
+
+  test('ahead camera within 500 m speaks approach', () {
+    const cam = Camera(
+      id: 'test',
+      lat: 24.805037,
+      lng: 120.95555,
+      heading: 225,
+      bidir: false,
+      limitKph: 50,
+      road: '經國路二段、延平路一段口',
+      city: '新竹市',
+      source: CameraSource.npa7320,
+      updatedAt: '2026-08-29',
+    );
+    final result = evaluateAlert(
+      fix: const GpsFix(
+        lat: 24.80755,
+        lng: 120.95785,
+        speedKmh: 58,
+        heading: 225,
+        accuracyM: 8,
+        timestamp: 1,
+      ),
+      nearby: [cam],
+      settings: const AppSettings(),
+      memory: AlertMemory(),
+    );
+    expect(result.view.camera?.id, 'test');
+    expect(result.view.limitKph, 50);
+    expect(result.voice?.kind, 'approach');
+  });
+
+  test('stabilizeSpeed clamps bed jitter', () {
+    expect(stabilizeSpeed(3.4), 0);
+    expect(stabilizeSpeed(88, accuracyM: 8, movedM: 10, dtSec: 0.4), 88);
+    expect(stabilizeSpeed(12, accuracyM: 6, movedM: 0.4, dtSec: 0.4), 0);
+  });
+
+  test('stillness zeros after a few seconds of traffic-light wander', () {
+    final t = StillnessTracker();
+    const lat = 24.804;
+    const lng = 120.99;
+    const t0 = 1000000;
+    expect(t.next(lat, lng, 14, t0), 14);
+    var last = 14.0;
+    for (var i = 1; i <= 8; i++) {
+      final jitter = ((i % 3) - 1) * 1.5;
+      last = t.next(_north(lat, jitter), lng, 11.0 + (i % 3), t0 + i * 400);
+    }
+    expect(last, 0);
+    expect(t.isHeld, isTrue);
+  });
+
+  test('stillness does not hold while driving 40 km/h', () {
+    final t = StillnessTracker();
+    const lat = 24.8;
+    const lng = 121.0;
+    const t0 = 5000000;
+    var last = t.next(lat, lng, 40, t0);
+    for (var i = 1; i <= 10; i++) {
+      last = t.next(_north(lat, 4.4 * i), lng, 40, t0 + i * 400);
+    }
+    expect(last, 40);
+    expect(t.isHeld, isFalse);
+  });
+
+  test('stale last-known speed is ignored', () {
+    final t = StillnessTracker();
+    expect(t.next(24.8, 120.9, 72, 1, stale: true), 0);
+    expect(t.isHeld, isTrue);
+  });
+
+  test('my direction only ignores opposite bidir poles', () {
+    const cam = Camera(
+      id: 'opp',
+      lat: 24.802,
+      lng: 120.96,
+      heading: 180,
+      bidir: true,
+      limitKph: 50,
+      road: '測試路南下',
+      city: '新竹市',
+      source: CameraSource.npa7320,
+      updatedAt: '2026-08-31',
+    );
+    const fix = GpsFix(
+      lat: 24.8,
+      lng: 120.96,
+      speedKmh: 48,
+      heading: 0,
+      accuracyM: 8,
+      timestamp: 1,
+    );
+    final off = evaluateAlert(
+      fix: fix,
+      nearby: [cam],
+      settings: const AppSettings(myDirectionOnly: false),
+      memory: AlertMemory(),
+    );
+    expect(off.view.camera?.id, 'opp');
+    final on = evaluateAlert(
+      fix: fix,
+      nearby: [cam],
+      settings: const AppSettings(myDirectionOnly: true),
+      memory: AlertMemory(),
+    );
+    expect(on.view.camera, isNull);
+  });
+}
