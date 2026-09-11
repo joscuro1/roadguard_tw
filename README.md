@@ -15,7 +15,7 @@ This is the **Flutter / Android** project. Use it to compile an APK.
 
 ## Compile an APK (online or local)
 
-You need **Flutter 3.44+** and **Dart 3.12+**.
+You need **Flutter 3.47+** and **Dart 3.13+**.
 
 ```bash
 git clone https://github.com/joscuro1/roadguard_tw.git
@@ -48,7 +48,7 @@ Repo → **Actions** → **Build APK** → **Run workflow**. Download the APK fr
 
 | Package | Version |
 |---|---|
-| Flutter / Dart | **3.44+ / 3.12+** |
+| Flutter / Dart | **3.47+ / 3.13+** (stable) |
 | geolocator | ^14.0.3 |
 | flutter_tts | ^4.2.5 |
 | flutter_foreground_task | ^11.0.1 |
@@ -59,11 +59,11 @@ Repo → **Actions** → **Build APK** → **Run workflow**. Download the APK fr
 | flutter_lints | ^6.0.0 |
 | Android Gradle Plugin | 8.11.1 |
 | Kotlin | 2.2.20 |
-| Gradle | 8.13 |
+| Gradle | 8.14.3 |
 | compileSdk / targetSdk | 36 |
 | minSdk | 24 |
 
-`flutter_foreground_task` 11 requires Flutter 3.44, Dart 3.12, Kotlin 2.2.20+, Gradle 8.11.1+.
+`flutter_foreground_task` 11 requires Flutter 3.44+, Dart 3.12+, Kotlin 2.2.20+, Gradle 8.14+.
 
 ## Screens
 
