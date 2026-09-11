@@ -3,6 +3,7 @@ import 'package:google_fonts/google_fonts.dart';
 
 import '../location/drive_service.dart';
 import '../location/drive_state.dart';
+import '../settings/app_settings.dart';
 import 'about_screen.dart';
 import 'settings_screen.dart';
 import 'speed_gauge.dart';

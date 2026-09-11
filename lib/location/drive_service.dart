@@ -153,7 +153,7 @@ class DriveService {
       if (last != null && running) _onPosition(last, stale: true);
     } catch (_) {}
 
-    const settings = AndroidSettings(
+    final settings = AndroidSettings(
       accuracy: LocationAccuracy.bestForNavigation,
       distanceFilter: 0,
       intervalDuration: Duration(milliseconds: 400),

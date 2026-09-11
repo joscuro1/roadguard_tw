@@ -48,8 +48,9 @@ class SpokenRec {
 }
 
 class AlertMemory {
-  AlertMemory({Map<String, SpokenRec>? spoken, this.lastOverId});
-  final Map<String, SpokenRec> spoken = spoken ?? {};
+  AlertMemory({Map<String, SpokenRec>? spoken, this.lastOverId})
+      : spoken = spoken ?? {};
+  final Map<String, SpokenRec> spoken;
   String? lastOverId;
 }
 
