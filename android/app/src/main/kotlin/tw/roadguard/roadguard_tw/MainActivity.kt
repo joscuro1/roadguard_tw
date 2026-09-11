@@ -88,10 +88,4 @@ class MainActivity : FlutterActivity() {
         if (::hud.isInitialized) hud.hide()
         super.onDestroy()
     }
-
-    override fun onTaskRemoved(rootIntent: Intent?) {
-        if (::hud.isInitialized) hud.hide()
-        super.onTaskRemoved(rootIntent)
-        finishAndRemoveTask()
-    }
 }
