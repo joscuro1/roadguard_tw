@@ -16,12 +16,7 @@ const vehicleLabels = {
 };
 
 VehicleMode parseVehicleMode(String? raw) {
-  return switch (raw) {
-    'car' => VehicleMode.car,
-    'motorcycle' => VehicleMode.motorcycle,
-    'scooter' => VehicleMode.scooter,
-    _ => VehicleMode.full,
-  };
+  return VehicleMode.values.where((m) => m.name == raw).firstOrNull ?? VehicleMode.full;
 }
 
 class AppSettings {

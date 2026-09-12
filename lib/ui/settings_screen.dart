@@ -221,50 +221,54 @@ class _VehicleGrid extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return GridView.count(
-      crossAxisCount: 2,
+    return GridView.builder(
       shrinkWrap: true,
       physics: const NeverScrollableScrollPhysics(),
-      mainAxisSpacing: 8,
-      crossAxisSpacing: 8,
-      childAspectRatio: 0.95,
-      children: [
-        for (final c in _cards)
-          GestureDetector(
-            onTap: () => onChange(c.$1),
-            child: Container(
-              padding: const EdgeInsets.fromLTRB(10, 14, 10, 12),
-              decoration: BoxDecoration(
-                color: c.$1 == value ? Rg.dial : Rg.phone,
-                borderRadius: BorderRadius.circular(16),
-                border: Border.all(color: c.$1 == value ? Rg.cyan : Rg.line),
-              ),
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Icon(c.$4, size: 28, color: c.$1 == value ? Rg.text : Rg.subtle),
-                      if (c.$5 != null) ...[
-                        const SizedBox(width: 6),
-                        Icon(c.$5, size: 24, color: c.$1 == value ? Rg.text : Rg.subtle),
-                      ],
+      itemCount: _cards.length,
+      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+        crossAxisCount: 2,
+        mainAxisSpacing: 8,
+        crossAxisSpacing: 8,
+        childAspectRatio: 0.95,
+      ),
+      itemBuilder: (_, i) {
+        final c = _cards[i];
+        final on = c.$1 == value;
+        return GestureDetector(
+          onTap: () => onChange(c.$1),
+          child: Container(
+            padding: const EdgeInsets.fromLTRB(10, 14, 10, 12),
+            decoration: BoxDecoration(
+              color: on ? Rg.dial : Rg.phone,
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(color: on ? Rg.cyan : Rg.line),
+            ),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Icon(c.$4, size: 28, color: on ? Rg.text : Rg.subtle),
+                    if (c.$5 != null) ...[
+                      const SizedBox(width: 6),
+                      Icon(c.$5, size: 24, color: on ? Rg.text : Rg.subtle),
                     ],
-                  ),
-                  const SizedBox(height: 8),
-                  Text(c.$2, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
-                  const SizedBox(height: 4),
-                  Text(
-                    c.$3,
-                    textAlign: TextAlign.center,
-                    style: const TextStyle(fontSize: 11, height: 1.3, color: Rg.muted),
-                  ),
-                ],
-              ),
+                  ],
+                ),
+                const SizedBox(height: 8),
+                Text(c.$2, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
+                const SizedBox(height: 4),
+                Text(
+                  c.$3,
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(fontSize: 11, height: 1.3, color: Rg.muted),
+                ),
+              ],
             ),
           ),
-      ],
+        );
+      },
     );
   }
 }
