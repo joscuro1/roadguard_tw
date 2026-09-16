@@ -79,18 +79,23 @@ bool _isAhead(double? deviceHeading, double toCamera) {
   return smallestAngle(deviceHeading, toCamera) <= aheadDeg;
 }
 
-String _voiceCopy(double distanceM, int? limit) {
+bool _isJunction(Camera cam) =>
+    cam.resolvedKind == CameraKind.junction || cam.source == CameraSource.redlight100856;
+
+String _voiceCopy(double distanceM, int? limit, {required bool junction}) {
   final d = (distanceM / 10).round() * 10;
   final clamped = d < 10 ? 10 : d;
-  var s = 'Speed camera ahead, $clamped meters';
+  final label = junction ? 'Junction camera' : 'Speed camera';
+  var s = '$label ahead, $clamped meters';
   if (limit != null) s += ', limit $limit';
   return s;
 }
 
-String _reminderCopy(double distanceM, int? limit) {
+String _reminderCopy(double distanceM, int? limit, {required bool junction}) {
   final d = (distanceM / 10).round() * 10;
   final clamped = d < 10 ? 10 : d;
-  var s = 'Speed camera, $clamped meters';
+  final label = junction ? 'Junction camera' : 'Speed camera';
+  var s = '$label, $clamped meters';
   if (limit != null) s += ', limit $limit';
   return s;
 }
@@ -147,12 +152,12 @@ AlertResult evaluateAlert({
       if (dist <= approachLine && rec.approachAt == null) {
         final last = rec.reminderAt ?? 0;
         if (now - last > cooldownMs) {
-          voice = VoiceEvent(kind: 'approach', text: _voiceCopy(dist, cam.limitKph), cameraId: cam.id);
+          voice = VoiceEvent(kind: 'approach', text: _voiceCopy(dist, cam.limitKph, junction: _isJunction(cam)), cameraId: cam.id);
           rec.approachAt = now;
           memory.spoken[cam.id] = rec;
         }
       } else if (dist <= voiceReminderM && rec.approachAt != null && rec.reminderAt == null) {
-        voice = VoiceEvent(kind: 'reminder', text: _reminderCopy(dist, cam.limitKph), cameraId: cam.id);
+        voice = VoiceEvent(kind: 'reminder', text: _reminderCopy(dist, cam.limitKph, junction: _isJunction(cam)), cameraId: cam.id);
         rec.reminderAt = now;
         memory.spoken[cam.id] = rec;
       }

@@ -46,6 +46,10 @@ CameraFlags cameraFlags(Camera cam) {
 }
 
 bool cameraAllowed(Camera cam, VehicleMode vehicleMode, bool elevatedOnly) {
+  if (cam.resolvedKind == CameraKind.junction) {
+    if (elevatedOnly) return false;
+    return true;
+  }
   final f = cameraFlags(cam);
   if (elevatedOnly && (!f.elevated || f.underBridge)) return false;
   switch (vehicleMode) {

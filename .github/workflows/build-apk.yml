@@ -9,6 +9,7 @@ on:
       - "android/**"
       - "pubspec.yaml"
       - "assets/**"
+      - "test/**"
       - ".github/workflows/build-apk.yml"
 
 jobs:
@@ -27,8 +28,9 @@ jobs:
       - run: flutter --version
       - run: flutter create . --org tw.roadguard --project-name roadguard_tw --platforms=android
       - run: flutter pub get
-      - run: flutter build apk --release
+      - run: flutter test
+      - run: flutter build apk --debug
       - uses: actions/upload-artifact@v4
         with:
-          name: RoadguardTW-apk
-          path: build/app/outputs/flutter-apk/app-release.apk
+          name: RoadguardTW-debug-apk
+          path: build/app/outputs/flutter-apk/app-debug.apk

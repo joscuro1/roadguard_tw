@@ -33,7 +33,7 @@ void main() {
         speedKmh: 58,
         heading: 225,
         accuracyM: 8,
-        timestamp: 1,
+        timestamp: 70000,
       ),
       nearby: [cam],
       settings: const AppSettings(),
