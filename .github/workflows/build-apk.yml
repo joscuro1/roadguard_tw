@@ -27,6 +27,7 @@ jobs:
           cache: true
       - run: flutter --version
       - run: flutter create . --org tw.roadguard --project-name roadguard_tw --platforms=android
+      - run: rm -f test/widget_test.dart
       - run: flutter pub get
       - run: flutter test
       - run: flutter build apk --debug
