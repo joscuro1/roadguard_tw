@@ -115,12 +115,12 @@ class SettingsScreen extends StatelessWidget {
                 title: 'Display',
                 child: Row(
                   children: [
-                    const Expanded(
+                    Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text('Keep screen on'),
-                          SizedBox(height: 2),
+                          const Text('Keep screen on'),
+                          const SizedBox(height: 2),
                           Text('While speed is above 10 km/h', style: TextStyle(fontSize: 12, color: Rg.muted)),
                         ],
                       ),
@@ -161,12 +161,12 @@ class SettingsScreen extends StatelessWidget {
                   children: [
                     Row(
                       children: [
-                        const Expanded(
+                        Expanded(
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Text('Floating display'),
-                              SizedBox(height: 2),
+                              const Text('Floating display'),
+                              const SizedBox(height: 2),
                               Text(
                                 'Hides the main screen. Drag the bubble, tap × to dismiss it. Tap the bubble to restore.',
                                 style: TextStyle(fontSize: 12, color: Rg.muted),
@@ -192,12 +192,12 @@ class SettingsScreen extends StatelessWidget {
                     const SizedBox(height: 8),
                     Row(
                       children: [
-                        const Expanded(
+                        Expanded(
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Text('Background mode'),
-                              SizedBox(height: 2),
+                              const Text('Background mode'),
+                              const SizedBox(height: 2),
                               Text(
                                 'Keep detecting while RoadGuard is in the background.',
                                 style: TextStyle(fontSize: 12, color: Rg.muted),
@@ -214,7 +214,7 @@ class SettingsScreen extends StatelessWidget {
                   ],
                 ),
               ),
-              const _Section(
+              _Section(
                 title: 'Battery (Android)',
                 child: Text(
                   'On some phones, battery savers pause location after a few minutes under Google Maps. Set RoadGuard TW to Unrestricted if alerts drop off.',
