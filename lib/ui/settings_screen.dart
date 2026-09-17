@@ -20,7 +20,7 @@ class SettingsScreen extends StatelessWidget {
           appBar: AppBar(
             backgroundColor: Rg.phone,
             leading: IconButton(
-              icon: const Icon(Icons.chevron_left, size: 28, color: Rg.subtle),
+              icon: Icon(Icons.chevron_left, size: 28, color: Rg.subtle),
               onPressed: () => Navigator.pop(context),
             ),
             title: Text('Settings', style: GoogleFonts.rajdhani(fontWeight: FontWeight.w700)),
@@ -128,6 +128,28 @@ class SettingsScreen extends StatelessWidget {
                     Switch.adaptive(
                       value: s.value.keepScreenOn,
                       onChanged: s.setKeepScreenOn,
+                    ),
+                  ],
+                ),
+              ),
+              _Section(
+                title: 'Appearance',
+                hint: 'Dark is better at night. Light is for daytime glare.',
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const Text('Light mode'),
+                          const SizedBox(height: 2),
+                          Text('Bright screens and cards', style: TextStyle(fontSize: 12, color: Rg.muted)),
+                        ],
+                      ),
+                    ),
+                    Switch.adaptive(
+                      value: s.value.lightMode,
+                      onChanged: s.setLightMode,
                     ),
                   ],
                 ),
@@ -262,7 +284,7 @@ class _VehicleGrid extends StatelessWidget {
                 Text(
                   c.$3,
                   textAlign: TextAlign.center,
-                  style: const TextStyle(fontSize: 11, height: 1.3, color: Rg.muted),
+                  style: TextStyle(fontSize: 11, height: 1.3, color: Rg.muted),
                 ),
               ],
             ),
@@ -292,11 +314,11 @@ class _Section extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(title, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: Rg.subtle)),
+          Text(title, style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: Rg.subtle)),
           if (hint != null)
             Padding(
               padding: const EdgeInsets.only(top: 4, bottom: 10),
-              child: Text(hint!, style: const TextStyle(fontSize: 12, height: 1.4, color: Rg.muted)),
+              child: Text(hint!, style: TextStyle(fontSize: 12, height: 1.4, color: Rg.muted)),
             )
           else
             const SizedBox(height: 10),

@@ -19,12 +19,7 @@ Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   FlutterForegroundTask.initCommunicationPort();
   await SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
-  SystemChrome.setSystemUIOverlayStyle(const SystemUiOverlayStyle(
-    statusBarColor: Colors.transparent,
-    statusBarIconBrightness: Brightness.light,
-    systemNavigationBarColor: Color(0xFF0F1216),
-    systemNavigationBarIconBrightness: Brightness.light,
-  ));
+  applySystemOverlay(light: false);
   runApp(const RoadGuardApp());
 }
 
@@ -74,11 +69,18 @@ class _RoadGuardAppState extends State<RoadGuardApp> with WidgetsBindingObserver
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      title: 'RoadguardTW',
-      debugShowCheckedModeBanner: false,
-      theme: rgTheme(),
-      home: WithForegroundTask(child: DriveScreen(service: _service)),
+    return ListenableBuilder(
+      listenable: _settings,
+      builder: (context, _) {
+        final light = _settings.value.lightMode;
+        applySystemOverlay(light: light);
+        return MaterialApp(
+          title: 'RoadguardTW',
+          debugShowCheckedModeBanner: false,
+          theme: rgTheme(light: light),
+          home: WithForegroundTask(child: DriveScreen(service: _service)),
+        );
+      },
     );
   }
 }

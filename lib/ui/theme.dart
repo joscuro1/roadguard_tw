@@ -1,24 +1,42 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 class Rg {
-  static const page = Color(0xFF0B0D10);
-  static const phone = Color(0xFF0F1216);
-  static const dial = Color(0xFF08090B);
-  static const track = Color(0xFF181C22);
-  static const elevated = Color(0xFF14181F);
-  static const text = Color(0xFFF4F6F8);
-  static const muted = Color(0xFF5B6472);
-  static const subtle = Color(0xFF8B939E);
-  static const line = Color(0xFF1E242C);
-  static const ok = Color(0xFF34D399);
-  static const warn = Color(0xFFFBBF24);
-  static const alert = Color(0xFFF87171);
-  static const cyan = Color(0xFF38BDF8);
-  static const dangerTrack = Color(0xFF3A1E1E);
-  static const tick = Color(0xFFE7EBF0);
-  static const tickDim = Color(0xFF3A414C);
-  static const label = Color(0xFFC7CDD6);
+  static bool _light = false;
+  static bool get isLight => _light;
+
+  static void apply({required bool light}) {
+    _light = light;
+  }
+
+  static Color get page => _light ? const Color(0xFFF3F5F8) : const Color(0xFF0B0D10);
+  static Color get phone => _light ? const Color(0xFFFFFFFF) : const Color(0xFF0F1216);
+  static Color get dial => _light ? const Color(0xFFEEF1F5) : const Color(0xFF08090B);
+  static Color get track => _light ? const Color(0xFFDCE2EA) : const Color(0xFF181C22);
+  static Color get elevated => _light ? const Color(0xFFF7F8FA) : const Color(0xFF14181F);
+  static Color get text => _light ? const Color(0xFF14181F) : const Color(0xFFF4F6F8);
+  static Color get muted => _light ? const Color(0xFF6B7380) : const Color(0xFF5B6472);
+  static Color get subtle => _light ? const Color(0xFF4B5563) : const Color(0xFF8B939E);
+  static Color get line => _light ? const Color(0xFFD5DBE3) : const Color(0xFF1E242C);
+  static Color get ok => _light ? const Color(0xFF059669) : const Color(0xFF34D399);
+  static Color get warn => _light ? const Color(0xFFD97706) : const Color(0xFFFBBF24);
+  static Color get alert => _light ? const Color(0xFFDC2626) : const Color(0xFFF87171);
+  static Color get cyan => _light ? const Color(0xFF0284C7) : const Color(0xFF38BDF8);
+  static Color get dangerTrack => _light ? const Color(0xFFFECACA) : const Color(0xFF3A1E1E);
+  static Color get tick => _light ? const Color(0xFF1F2937) : const Color(0xFFE7EBF0);
+  static Color get tickDim => _light ? const Color(0xFFC5CDD6) : const Color(0xFF3A414C);
+  static Color get label => _light ? const Color(0xFF4B5563) : const Color(0xFFC7CDD6);
+  static Color get gpsOff => _light ? const Color(0xFFD1D5DB) : const Color(0xFF262E38);
+}
+
+void applySystemOverlay({required bool light}) {
+  SystemChrome.setSystemUIOverlayStyle(SystemUiOverlayStyle(
+    statusBarColor: Colors.transparent,
+    statusBarIconBrightness: light ? Brightness.dark : Brightness.light,
+    systemNavigationBarColor: Rg.phone,
+    systemNavigationBarIconBrightness: light ? Brightness.dark : Brightness.light,
+  ));
 }
 
 TextTheme rgTextTheme() {
@@ -37,16 +55,22 @@ TextTheme rgTextTheme() {
   );
 }
 
-ThemeData rgTheme() {
+ThemeData rgTheme({required bool light}) {
+  Rg.apply(light: light);
   final text = rgTextTheme();
   return ThemeData(
-    brightness: Brightness.dark,
+    brightness: light ? Brightness.light : Brightness.dark,
     scaffoldBackgroundColor: Rg.page,
-    colorScheme: const ColorScheme.dark(
-      surface: Rg.phone,
+    colorScheme: ColorScheme(
+      brightness: light ? Brightness.light : Brightness.dark,
       primary: Rg.cyan,
       onPrimary: Rg.page,
+      secondary: Rg.cyan,
+      onSecondary: Rg.page,
       error: Rg.alert,
+      onError: Rg.page,
+      surface: Rg.phone,
+      onSurface: Rg.text,
     ),
     textTheme: text,
     appBarTheme: AppBarTheme(
@@ -54,6 +78,23 @@ ThemeData rgTheme() {
       foregroundColor: Rg.text,
       elevation: 0,
       titleTextStyle: text.titleLarge?.copyWith(fontSize: 20),
+    ),
+    switchTheme: SwitchThemeData(
+      thumbColor: WidgetStateProperty.resolveWith((s) {
+        if (s.contains(WidgetState.selected)) return Rg.cyan;
+        return light ? const Color(0xFFF8FAFC) : const Color(0xFF9CA3AF);
+      }),
+      trackColor: WidgetStateProperty.resolveWith((s) {
+        if (s.contains(WidgetState.selected)) {
+          return Rg.cyan.withValues(alpha: 0.45);
+        }
+        return light ? const Color(0xFFD1D5DB) : const Color(0xFF3A414C);
+      }),
+    ),
+    sliderTheme: SliderThemeData(
+      activeTrackColor: Rg.cyan,
+      thumbColor: Rg.cyan,
+      inactiveTrackColor: Rg.line,
     ),
     useMaterial3: true,
   );

@@ -75,7 +75,7 @@ class _DriveScreenState extends State<DriveScreen> {
                             builder: (_) => SettingsScreen(service: service),
                           ));
                         },
-                        icon: const Icon(Icons.settings_outlined, color: Rg.subtle),
+                        icon: Icon(Icons.settings_outlined, color: Rg.subtle),
                       ),
                       IconButton(
                         tooltip: 'About',
@@ -84,7 +84,7 @@ class _DriveScreenState extends State<DriveScreen> {
                             builder: (_) => AboutScreen(service: service),
                           ));
                         },
-                        icon: const Icon(Icons.info_outline, color: Rg.subtle),
+                        icon: Icon(Icons.info_outline, color: Rg.subtle),
                       ),
                     ],
                   ),

@@ -18,7 +18,7 @@ class AboutScreen extends StatelessWidget {
       appBar: AppBar(
         backgroundColor: Rg.phone,
         leading: IconButton(
-          icon: const Icon(Icons.chevron_left, size: 28, color: Rg.subtle),
+          icon: Icon(Icons.chevron_left, size: 28, color: Rg.subtle),
           onPressed: () => Navigator.pop(context),
         ),
         title: Text('About', style: GoogleFonts.rajdhani(fontWeight: FontWeight.w700)),
@@ -37,11 +37,11 @@ class AboutScreen extends StatelessWidget {
               const SizedBox(height: 6),
               Text('Version $appVersion', style: GoogleFonts.rajdhani(fontSize: 13, fontWeight: FontWeight.w600, color: Rg.muted)),
               const SizedBox(height: 4),
-              const Text('Free · on-device · auto-detect', style: TextStyle(fontSize: 13, color: Rg.muted)),
+              Text('Free · on-device · auto-detect', style: TextStyle(fontSize: 13, color: Rg.muted)),
             ],
           ),
           const SizedBox(height: 24),
-          const _Card(
+          _Card(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -60,20 +60,20 @@ class AboutScreen extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text('Source', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: Rg.muted)),
+                Text('Source', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: Rg.muted)),
                 const SizedBox(height: 8),
                 const Text('National Police Agency open data', style: TextStyle(fontSize: 15, height: 1.4)),
                 const SizedBox(height: 12),
-                const Text(
+                Text(
                   'Official fixed speed cameras, freeway poles, and 10 freeway junction / red-light cameras. Average-speed zones, city junction cameras, and mobile units are not included.',
                   style: TextStyle(fontSize: 13, height: 1.45, color: Rg.subtle),
                 ),
                 const SizedBox(height: 12),
-                const SelectableText('https://data.gov.tw/dataset/7320', style: TextStyle(color: Rg.cyan, fontSize: 13)),
+                SelectableText('https://data.gov.tw/dataset/7320', style: TextStyle(color: Rg.cyan, fontSize: 13)),
                 const SizedBox(height: 6),
-                const SelectableText('https://data.gov.tw/dataset/13940', style: TextStyle(color: Rg.cyan, fontSize: 13)),
+                SelectableText('https://data.gov.tw/dataset/13940', style: TextStyle(color: Rg.cyan, fontSize: 13)),
                 const SizedBox(height: 6),
-                const SelectableText('https://data.gov.tw/dataset/100856', style: TextStyle(color: Rg.cyan, fontSize: 13)),
+                SelectableText('https://data.gov.tw/dataset/100856', style: TextStyle(color: Rg.cyan, fontSize: 13)),
               ],
             ),
           ),
@@ -81,7 +81,7 @@ class AboutScreen extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text('Database', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: Rg.muted)),
+                Text('Database', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: Rg.muted)),
                 const SizedBox(height: 8),
                 Text.rich(
                   TextSpan(
@@ -97,12 +97,12 @@ class AboutScreen extends StatelessWidget {
                 ),
                 Text(
                   'Snapshot ${repo.updatedAt}',
-                  style: const TextStyle(fontSize: 13, color: Rg.subtle),
+                  style: TextStyle(fontSize: 13, color: Rg.subtle),
                 ),
               ],
             ),
           ),
-          const _Card(
+          _Card(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -115,7 +115,7 @@ class AboutScreen extends StatelessWidget {
               ],
             ),
           ),
-          const Padding(
+          Padding(
             padding: EdgeInsets.only(top: 8),
             child: Text(
               'Version $appVersion. Not affiliated with the National Police Agency. Limits and poles can change — drive by the posted sign.',

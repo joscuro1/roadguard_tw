@@ -235,7 +235,7 @@ class _SpeedGaugeState extends State<SpeedGauge> with SingleTickerProviderStateM
                       height: heights[i],
                       margin: const EdgeInsets.only(left: 2),
                       decoration: BoxDecoration(
-                        color: i < widget.gpsBars ? Rg.cyan : const Color(0xFF262E38),
+                        color: i < widget.gpsBars ? Rg.cyan : Rg.gpsOff,
                         borderRadius: BorderRadius.circular(1),
                       ),
                     );
@@ -332,7 +332,7 @@ class _GaugePainter extends CustomPainter {
       final lp = _polar(cx, cy, r - 32, a);
       tp.text = TextSpan(
         text: '${v.toInt()}',
-        style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: Rg.label),
+        style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: Rg.label),
       );
       tp.layout();
       tp.paint(canvas, Offset(lp.dx - tp.width / 2, lp.dy - tp.height / 2));
