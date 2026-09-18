@@ -1,11 +1,8 @@
-# Catalog pages. fetch.py resolves the real CSV download URL from data.gov.tw.
+# Catalog pages. fetch.py resolves the real CSV/ZIP download URL from data.gov.tw.
 sources:
-  - key: ty_speed
-    catalog: https://data.gov.tw/dataset/25935
-    dataset_id: 25935
-    city: 桃園市
   - key: npa_7320
     catalog: https://data.gov.tw/dataset/7320
     dataset_id: 7320
-    city_filter_field: CityName
-    city_filter: 桃園市
+  - key: npa_13940
+    catalog: https://data.gov.tw/dataset/13940
+    dataset_id: 13940

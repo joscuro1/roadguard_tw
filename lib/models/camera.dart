@@ -79,6 +79,7 @@ class Camera {
   static CameraSource parseSource(String? raw) {
     switch (raw) {
       case 'freeway_13940':
+      case 'npa_13940':
         return CameraSource.freeway13940;
       case 'redlight_100856':
         return CameraSource.redlight100856;

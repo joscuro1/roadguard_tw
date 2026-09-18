@@ -20,7 +20,7 @@
     ],
     "properties": {
       "id": { "type": "string" },
-      "source": { "enum": ["ty_speed", "npa_7320", "override"] },
+      "source": { "enum": ["npa_7320", "npa_13940", "override"] },
       "type": { "enum": ["fixed", "section", "redlight", "tech", "mobile", "frequent"] },
       "lat": { "type": "number" },
       "lng": { "type": "number" },
