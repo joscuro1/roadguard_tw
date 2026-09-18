@@ -19,13 +19,25 @@ SOURCES = INGEST / "sources.yml"
 
 LAT_KEYS = ("座標緯度", "Latitude", "lat", "緯度")
 LNG_KEYS = ("座標經度", "Longitude", "lng", "經度")
-NAME_KEYS = ("設置地點_路口或路段", "Address", "name", "設置地址")
+NAME_KEYS = ("設置地點", "設置地點_路口或路段", "Address", "name", "設置地址")
 CITY_KEYS = ("縣市", "CityName", "city")
 DIR_KEYS = ("拍攝方向", "direct", "heading")
 LIMIT_KEYS = ("速限", "limit", "limit_kph")
 ITEM_KEYS = ("取締項目",)
 FORM_KEYS = ("型式",)
 ID_KEYS = ("設備編號",)
+TW_LAT = (21.8, 25.4)
+TW_LNG = (118.0, 122.1)
+ID_PREFIX = {"npa_7320": "npa7320", "npa_13940": "npa13940", "override": "override"}
+TAG_RULES = (
+    ("speed", ("超速",)),
+    ("redlight", ("闖紅燈", "紅燈")),
+    ("pedestrian", ("行人",)),
+    ("lane", ("標線", "標誌")),
+    ("parking", ("停車", "違停")),
+    ("noise", ("噪音", "音量")),
+    ("ramp", ("匝道",)),
+)
 
 
 def _parse_sources(text: str) -> list[dict]:
@@ -119,81 +131,58 @@ def map_heading(raw: str) -> str:
     return "unknown"
 
 
-def tags_and_type(item: str, form: str, name: str, direction: str) -> tuple[str, list[str]]:
-    blob = f"{item} {form} {name} {direction}"
+def item_tags(item: str) -> list[str]:
     tags: list[str] = []
-    if "超速" in blob:
-        tags.append("speed")
-    if "闖紅燈" in blob or "紅燈" in blob:
-        tags.append("redlight")
-    if "行人" in blob:
-        tags.append("pedestrian")
-    if "標線" in blob or "標誌" in blob:
-        tags.append("lane")
-    if "停車" in blob or "違停" in blob:
-        tags.append("parking")
-    if "噪音" in blob or "音量" in blob:
-        tags.append("noise")
-    if "匝道" in blob or "交流道" in blob:
-        tags.append("ramp")
+    for tag, words in TAG_RULES:
+        if any(w in item for w in words):
+            tags.append(tag)
+    return tags
 
-    if "區間" in blob:
-        kind = "section"
-    elif "流動" in blob:
-        kind = "mobile"
-    elif "常發生" in blob or "經常" in blob:
-        kind = "frequent"
-    elif "行人" in blob and "超速" not in blob:
-        kind = "tech"
-    elif "闖紅燈" in blob and "超速" not in blob:
-        kind = "redlight"
-    else:
-        kind = "fixed"
-    seen: list[str] = []
-    for t in tags:
-        if t not in seen:
-            seen.append(t)
-    if kind == "fixed" and "speed" not in seen and "超速" in blob:
-        seen.insert(0, "speed")
-    return kind, seen
+
+def type_and_tags(source: str, name: str, direction: str, item: str) -> tuple[str, list[str]]:
+    if source == "npa_7320":
+        kind = "section" if "區間測速" in f"{name} {direction}" else "fixed"
+        return kind, ["speed"]
+    if source == "npa_13940":
+        tags = ["speed"]
+        for t in item_tags(item):
+            if t not in tags:
+                tags.append(t)
+        return "fixed", tags
+    tags = item_tags(item) or ["speed"]
+    kind = "section" if "區間測速" in f"{name} {direction} {item}" else "fixed"
+    return kind, tags
 
 
 def file_updated(path: Path) -> str:
-    ts = datetime.utcfromtimestamp(path.stat().st_mtime).date().isoformat()
-    return ts
+    return datetime.utcfromtimestamp(path.stat().st_mtime).date().isoformat()
 
 
 def camera_id(source: str, lat: float, lng: float, heading: str, raw_id: str) -> str:
+    prefix = ID_PREFIX.get(source, source.replace("_", ""))
     if raw_id:
-        return f"{source}:{raw_id}"
-    return f"{source}:{lat:.5f},{lng:.5f},{heading}"
+        return f"{prefix}-{raw_id}"
+    return f"{prefix}-{lat:.5f},{lng:.5f},{heading}"
 
 
-def dedup_key(cam: dict) -> tuple:
+def geo_key(cam: dict) -> tuple:
     return (round(cam["lat"], 4), round(cam["lng"], 4), cam["heading"])
 
 
-def map_row(row: dict, source: str, updated_at: str, city_default: str) -> dict | None:
+def map_row(row: dict, source: str, updated_at: str) -> dict | None:
     lat = parse_float(cell(row, LAT_KEYS))
     lng = parse_float(cell(row, LNG_KEYS))
     if lat is None or lng is None:
         return None
-    if not (21.5 <= lat <= 26.5 and 118.0 <= lng <= 122.5):
+    if not (TW_LAT[0] <= lat <= TW_LAT[1] and TW_LNG[0] <= lng <= TW_LNG[1]):
         return None
     name = cell(row, NAME_KEYS)
-    city = cell(row, CITY_KEYS) or city_default
     direction = cell(row, DIR_KEYS)
     heading = map_heading(direction)
     item = cell(row, ITEM_KEYS)
-    form = cell(row, FORM_KEYS)
-    kind, tags = tags_and_type(item, form, name, direction)
-    if source == "npa_7320" and "speed" not in tags:
-        tags.insert(0, "speed")
-    if kind == "section" and "speed" not in tags:
-        tags.insert(0, "speed")
-    raw_id = cell(row, ID_KEYS)
+    kind, tags = type_and_tags(source, name, direction, item)
     return {
-        "id": camera_id(source, lat, lng, heading, raw_id),
+        "id": camera_id(source, lat, lng, heading, cell(row, ID_KEYS)),
         "source": source,
         "type": kind,
         "lat": round(lat, 6),
@@ -201,7 +190,7 @@ def map_row(row: dict, source: str, updated_at: str, city_default: str) -> dict 
         "heading": heading,
         "limit_kph": parse_limit(cell(row, LIMIT_KEYS)),
         "name": name,
-        "city": city or "桃園市",
+        "city": cell(row, CITY_KEYS),
         "enforcement_tags": tags,
         "updated_at": updated_at,
     }
@@ -216,30 +205,41 @@ def load_overrides() -> list[dict]:
     return data
 
 
+def add_cam(by_id: dict[str, dict], by_geo: dict[tuple, str], cam: dict) -> None:
+    cid = cam["id"]
+    if cid in by_id:
+        return
+    geo = geo_key(cam)
+    old_id = by_geo.get(geo)
+    if old_id:
+        by_id.pop(old_id, None)
+    by_id[cid] = cam
+    by_geo[geo] = cid
+
+
 def main() -> None:
-    sources = {s["key"]: s for s in _parse_sources(SOURCES.read_text(encoding="utf-8"))}
-    by_key: dict[tuple, dict] = {}
+    sources = _parse_sources(SOURCES.read_text(encoding="utf-8"))
+    by_id: dict[str, dict] = {}
+    by_geo: dict[tuple, str] = {}
     today = date.today().isoformat()
 
-    for key in ("npa_7320", "ty_speed"):
+    for src in sources:
+        key = src["key"]
         path = RAW / f"{key}.csv"
         if not path.exists():
-            raise SystemExit(f"missing {path}; run fetch.py first")
-        meta = sources.get(key, {})
-        city_filter = meta.get("city_filter")
-        field = meta.get("city_filter_field", "CityName")
+            print(f"skip {key}: missing {path}")
+            continue
         updated = file_updated(path)
         kept = 0
+        skipped = 0
         for row in decode_csv(path):
-            if city_filter:
-                if (row.get(field) or row.get("縣市") or "").strip() != city_filter:
-                    continue
-            cam = map_row(row, key, updated, meta.get("city") or "桃園市")
+            cam = map_row(row, key, updated)
             if cam is None:
+                skipped += 1
                 continue
-            by_key[dedup_key(cam)] = cam
+            add_cam(by_id, by_geo, cam)
             kept += 1
-        print(f"mapped {key}: {kept} rows")
+        print(f"mapped {key}: {kept} rows ({skipped} skipped)")
 
     for cam in load_overrides():
         cam = dict(cam)
@@ -247,19 +247,20 @@ def main() -> None:
         if "lat" not in cam or "lng" not in cam:
             continue
         cam.setdefault("updated_at", today)
-        cam.setdefault("city", "桃園市")
-        cam.setdefault("enforcement_tags", [])
+        cam.setdefault("city", "")
+        cam.setdefault("enforcement_tags", ["speed"])
         cam.setdefault("heading", "unknown")
         cam.setdefault("type", "fixed")
         cam.setdefault("name", "")
         cam.setdefault("limit_kph", None)
-        cam.setdefault("id", camera_id("override", cam["lat"], cam["lng"], cam["heading"], ""))
-        by_key[dedup_key(cam)] = cam
+        cam.setdefault("id", camera_id("override", float(cam["lat"]), float(cam["lng"]), cam["heading"], ""))
+        add_cam(by_id, by_geo, cam)
 
-    cameras = sorted(by_key.values(), key=lambda c: (c["city"], c["name"], c["id"]))
+    cameras = sorted(by_id.values(), key=lambda c: (c["city"], c["name"], c["id"]))
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(json.dumps(cameras, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    print(f"wrote {len(cameras)} cameras -> {OUT}")
+    cities = sorted({c["city"] for c in cameras if c["city"]})
+    print(f"wrote {len(cameras)} cameras, {len(cities)} cities -> {OUT}")
 
 
 if __name__ == "__main__":
