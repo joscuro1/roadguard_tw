@@ -19,15 +19,27 @@ class CameraRepository {
 
   Future<void> ensureLoaded() async {
     if (_loaded) return;
-    final raw = await rootBundle.loadString('assets/data/cameras.json');
-    final data = jsonDecode(raw) as Map<String, dynamic>;
-    final cams = (data['cameras'] as List<dynamic>)
-        .whereType<Map<String, dynamic>>()
-        .map(Camera.fromJson)
-        .toList();
+    final raw = await rootBundle.loadString('app/src/main/assets/cameras.json');
+    final decoded = jsonDecode(raw);
+    final List<dynamic> list;
+    String updated = '2026-08-29';
+    if (decoded is List<dynamic>) {
+      list = decoded;
+      for (final item in list) {
+        if (item is Map<String, dynamic>) {
+          final u = item['updated_at'] as String?;
+          if (u != null && u.compareTo(updated) > 0) updated = u;
+        }
+      }
+    } else {
+      final data = decoded as Map<String, dynamic>;
+      list = data['cameras'] as List<dynamic>? ?? const [];
+      updated = data['updated_at'] as String? ?? updated;
+    }
+    final cams = list.whereType<Map<String, dynamic>>().map(Camera.fromJson).toList();
     snapshot = CameraSnapshot(
-      updatedAt: data['updated_at'] as String? ?? '2026-08-29',
-      credit: 'National Police Agency open data',
+      updatedAt: updated,
+      credit: 'National Police Agency / Taoyuan City open data',
       count: cams.length,
       cameras: cams,
     );

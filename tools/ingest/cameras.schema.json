@@ -1,0 +1,40 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "RoadGuard TW cameras",
+  "type": "array",
+  "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "id",
+      "source",
+      "type",
+      "lat",
+      "lng",
+      "heading",
+      "limit_kph",
+      "name",
+      "city",
+      "enforcement_tags",
+      "updated_at"
+    ],
+    "properties": {
+      "id": { "type": "string" },
+      "source": { "enum": ["ty_speed", "npa_7320", "override"] },
+      "type": { "enum": ["fixed", "section", "redlight", "tech", "mobile", "frequent"] },
+      "lat": { "type": "number" },
+      "lng": { "type": "number" },
+      "heading": { "enum": ["N", "S", "E", "W", "both", "unknown"] },
+      "limit_kph": { "type": ["integer", "null"] },
+      "name": { "type": "string" },
+      "city": { "type": "string" },
+      "enforcement_tags": {
+        "type": "array",
+        "items": {
+          "enum": ["speed", "redlight", "pedestrian", "lane", "parking", "noise", "ramp"]
+        }
+      },
+      "updated_at": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$" }
+    }
+  }
+}

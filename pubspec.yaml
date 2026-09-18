@@ -26,5 +26,5 @@ dev_dependencies:
 flutter:
   uses-material-design: true
   assets:
-    - assets/data/cameras.json
+    - app/src/main/assets/cameras.json
     - assets/images/logo.jpg
