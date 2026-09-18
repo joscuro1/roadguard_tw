@@ -212,7 +212,7 @@ class _SpeedGaugeState extends State<SpeedGauge> with SingleTickerProviderStateM
                       return Text(
                         '$h:$m',
                         style: GoogleFonts.rajdhani(
-                          fontSize: 20,
+                          fontSize: 28,
                           fontWeight: FontWeight.w600,
                           letterSpacing: 3,
                           color: Rg.text,
