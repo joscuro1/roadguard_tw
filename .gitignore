@@ -13,3 +13,6 @@ ios/
 .flutter-plugins-dependencies
 *.apk
 *.aab
+
+# Ingest downloads
+tools/ingest/raw/

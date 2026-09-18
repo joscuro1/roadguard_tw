@@ -1,4 +1,4 @@
-enum CameraSource { npa7320, freeway13940, redlight100856, user }
+enum CameraSource { npa7320, freeway13940, redlight100856, user, tySpeed, override }
 
 enum CameraKind { fixed, freeway, junction }
 
@@ -38,24 +38,27 @@ class Camera {
         return CameraKind.junction;
       case CameraSource.npa7320:
       case CameraSource.user:
+      case CameraSource.tySpeed:
+      case CameraSource.override:
         return CameraKind.fixed;
     }
   }
 
   factory Camera.fromJson(Map<String, dynamic> json) {
     final source = parseSource(json['source'] as String?);
+    final typeRaw = json['kind'] as String? ?? json['type'] as String?;
     return Camera(
       id: json['id'] as String,
       lat: (json['lat'] as num).toDouble(),
       lng: (json['lng'] as num).toDouble(),
-      heading: (json['heading'] as num?)?.toDouble(),
-      bidir: json['bidir'] as bool? ?? false,
+      heading: headingToDeg(json['heading']),
+      bidir: json['bidir'] as bool? ?? _bidirFromHeading(json['heading']),
       limitKph: (json['limit_kph'] as num?)?.round(),
-      road: json['road'] as String?,
+      road: json['road'] as String? ?? json['name'] as String?,
       city: json['city'] as String?,
       source: source,
       updatedAt: json['updated_at'] as String? ?? '',
-      kind: parseKind(json['kind'] as String?, source),
+      kind: parseKind(typeRaw, source),
     );
   }
 
@@ -81,6 +84,10 @@ class Camera {
         return CameraSource.redlight100856;
       case 'user':
         return CameraSource.user;
+      case 'ty_speed':
+        return CameraSource.tySpeed;
+      case 'override':
+        return CameraSource.override;
       default:
         return CameraSource.npa7320;
     }
@@ -94,6 +101,10 @@ class Camera {
         return 'redlight_100856';
       case CameraSource.user:
         return 'user';
+      case CameraSource.tySpeed:
+        return 'ty_speed';
+      case CameraSource.override:
+        return 'override';
       case CameraSource.npa7320:
         return 'npa_7320';
     }
@@ -102,10 +113,15 @@ class Camera {
   static CameraKind parseKind(String? raw, CameraSource source) {
     switch (raw) {
       case 'junction':
+      case 'redlight':
         return CameraKind.junction;
       case 'freeway':
         return CameraKind.freeway;
       case 'fixed':
+      case 'section':
+      case 'tech':
+      case 'mobile':
+      case 'frequent':
         return CameraKind.fixed;
       default:
         if (source == CameraSource.freeway13940) return CameraKind.freeway;
@@ -123,6 +139,28 @@ class Camera {
       case CameraKind.fixed:
         return 'fixed';
     }
+  }
+
+  static double? headingToDeg(dynamic raw) {
+    if (raw == null) return null;
+    if (raw is num) return raw.toDouble();
+    switch (raw.toString()) {
+      case 'N':
+        return 0;
+      case 'E':
+        return 90;
+      case 'S':
+        return 180;
+      case 'W':
+        return 270;
+      default:
+        return null;
+    }
+  }
+
+  static bool _bidirFromHeading(dynamic raw) {
+    final s = raw?.toString();
+    return s == 'both' || s == 'unknown' || s == null;
   }
 }
 
