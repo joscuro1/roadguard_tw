@@ -1,1 +1,2744 @@
-[]
+[
+  {
+    "id": "ty_speed:97",
+    "source": "ty_speed",
+    "type": "fixed",
+    "lat": 25.09486,
+    "lng": 121.24986,
+    "heading": "N",
+    "limit_kph": 50,
+    "name": "三民路一段(復興空廚前)",
+    "city": "桃園市",
+    "enforcement_tags": [
+      "speed",
+      "redlight"
+    ],
+    "updated_at": "2026-09-18"
+  },
+  {
+    "id": "npa_7320:24.99700,121.30634,unknown",
+    "source": "npa_7320",
+    "type": "fixed",
+    "lat": 24.997004,
+    "lng": 121.306335,
+    "heading": "unknown",
+    "limit_kph": 50,
+    "name": "三民路三段與永安路口",
+    "city": "桃園市",
+    "enforcement_tags": [
+      "speed"
+    ],
+    "updated_at": "2026-09-18"
+  },
+  {
+    "id": "npa_7320:25.00084,121.31409,both",
+    "source": "npa_7320",
+    "type": "fixed",
+    "lat": 25.000843,
+    "lng": 121.314095,
+    "heading": "both",
+    "limit_kph": 50,
+    "name": "三民路二段與春日路口",
+    "city": "桃園市",
+    "enforcement_tags": [
+      "speed"
+    ],
+    "updated_at": "2026-09-18"
+  },
+  {
+    "id": "npa_7320:24.99995,121.31055,both",
+    "source": "npa_7320",
+    "type": "fixed",
+    "lat": 24.999952,
+    "lng": 121.310555,
+    "heading": "both",
+    "limit_kph": 50,
+    "name": "三民路二段與民生路口",
+    "city": "桃園市",
+    "enforcement_tags": [
+      "speed"
+    ],
+    "updated_at": "2026-09-18"
+  },
+  {
+    "id": "ty_speed:78",
+    "source": "ty_speed",
+    "type": "fixed",
+    "lat": 24.825394,
+    "lng": 121.24745,
+    "heading": "unknown",
+    "limit_kph": 60,
+    "name": "上坪1-2號前",
+    "city": "桃園市",
+    "enforcement_tags": [
+      "speed",
+      "redlight"
+    ],
+    "updated_at": "2026-09-18"
+  },
+  {
+    "id": "npa_7320:24.95512,121.23444,unknown",
+    "source": "npa_7320",
+    "type": "fixed",
+    "lat": 24.955116,
+    "lng": 121.234436,
+    "heading": "unknown",
+    "limit_kph": 50,
+    "name": "中北路二段468號前(中山東路與中北路口)",
+    "city": "桃園市",
+    "enforcement_tags": [
+      "speed"
+    ],
+    "updated_at": "2026-09-18"
+  },
+  {
+    "id": "ty_speed:16",
+    "source": "ty_speed",
+    "type": "fixed",
+    "lat": 24.996529,
+    "lng": 121.23196,
+    "heading": "unknown",
+    "limit_kph": 50,
+    "name": "中園路2段346號",
+    "city": "桃園市",
+    "enforcement_tags": [
+      "speed",
+      "redlight"
+    ],
+    "updated_at": "2026-09-18"
+  },
+  {
+    "id": "ty_speed:9",
+    "source": "ty_speed",
+    "type": "fixed",
+    "lat": 25.002476,
+    "lng": 121.22935,
+    "heading": "unknown",
+    "limit_kph": 50,
+    "name": "中園路421號前",
+    "city": "桃園市",
+    "enforcement_tags": [
+      "speed",
+      "redlight"
+    ],
+    "updated_at": "2026-09-18"
+  },
+  {
+    "id": "npa_7320:24.91154,121.17447,unknown",
+    "source": "npa_7320",
+    "type": "fixed",
+    "lat": 24.911541,
+    "lng": 121.17447,
+    "heading": "unknown",
+    "limit_kph": 50,
+    "name": "中山北路二段與梅獅路一段口",
+    "city": "桃園市",
+    "enforcement_tags": [
+      "speed"
+    ],
+    "updated_at": "2026-09-18"
+  },
+  {
+    "id": "npa_7320:24.90881,121.16648,E",
+    "source": "npa_7320",
+    "type": "fixed",
+    "lat": 24.908808,
+    "lng": 121.16648,
+    "heading": "E",
+    "limit_kph": 50,
+    "name": "中山北路二段與裕成路口",
+    "city": "桃園市",
+    "enforcement_tags": [
+      "speed"
+    ],
+    "updated_at": "2026-09-18"
+  },
+  {
+    "id": "ty_speed:112",
+    "source": "ty_speed",
+    "type": "fixed",
+    "lat": 24.898788,
+    "lng": 121.11795,
+    "heading": "N",
+    "limit_kph": 60,
+    "name": "中山南路台1線50.5k處",
+    "city": "桃園市",
+    "enforcement_tags": [
+      "speed",
+      "redlight"
+    ],
+    "updated_at": "2026-09-18"
+  },
+  {
+    "id": "ty_speed:107",
+    "source": "ty_speed",
+    "type": "fixed",
+    "lat": 24.972265,
+    "lng": 121.12517,
+    "heading": "unknown",
+    "limit_kph": 50,
+    "name": "中山東路一段458號前",
+    "city": "桃園市",
+    "enforcement_tags": [
+      "speed",
+      "redlight"
+    ],
+    "updated_at": "2026-09-18"
+  },
+  {
+    "id": "ty_speed:106",
+    "source": "ty_speed",
+    "type": "fixed",
+    "lat": 24.987537,
+    "lng": 121.04484,
+    "heading": "unknown",
+    "limit_kph": 50,
+    "name": "中山西路三段62號前",
+    "city": "桃園市",
+    "enforcement_tags": [
+      "speed",
+      "redlight"
+    ],
+    "updated_at": "2026-09-18"
+  },
+  {
+    "id": "npa_7320:24.98775,121.28406,unknown",
+    "source": "npa_7320",
+    "type": "fixed",
+    "lat": 24.98775,
+    "lng": 121.284065,
+    "heading": "unknown",
+    "limit_kph": 50,
+    "name": "中山路941號前",
+    "city": "桃園市",
+    "enforcement_tags": [
+      "speed"
+    ],
+    "updated_at": "2026-09-18"
+  },
+  {
+    "id": "ty_speed:104",
+    "source": "ty_speed",
+    "type": "fixed",
+    "lat": 25.024026,
+    "lng": 121.115092,
+    "heading": "unknown",
+    "limit_kph": 60,
+    "name": "中山路一段1399號旁",
+    "city": "桃園市",
+    "enforcement_tags": [
+      "speed",
+      "redlight"
+    ],
+    "updated_at": "2026-09-18"
+  },
+  {
+    "id": "ty_speed:110",
+    "source": "ty_speed",
+    "type": "redlight",
+    "lat": 24.90688,
+    "lng": 121.14574,
+    "heading": "N",
+    "limit_kph": null,
+    "name": "中山路與大成路口",
+    "city": "桃園市",
+    "enforcement_tags": [
+      "redlight",
+      "lane"
+    ],
+    "updated_at": "2026-09-18"
+  },
+  {
+    "id": "npa_7320:25.01367,121.22769,N",
+    "source": "npa_7320",
+    "type": "fixed",
+    "lat": 25.013674,
+    "lng": 121.22769,
+    "heading": "N",
+    "limit_kph": 50,
+    "name": "中正東路三段與青昇路",
+    "city": "桃園市",
+    "enforcement_tags": [
+      "speed"
+    ],
+    "updated_at": "2026-09-18"
+  },
+  {
+    "id": "ty_speed:100",
+    "source": "ty_speed",
+    "type": "fixed",
+    "lat": 25.023807,
+    "lng": 121.230753,
+    "heading": "unknown",
+    "limit_kph": 50,
+    "name": "中正東路二段586號前",
+    "city": "桃園市",
+    "enforcement_tags": [
+      "speed",
+      "redlight"
+    ],
+    "updated_at": "2026-09-18"
+  },
+  {
+    "id": "ty_speed:96",
+    "source": "ty_speed",
+    "type": "fixed",
+    "lat": 25.059599,
+    "lng": 121.21008,
+    "heading": "unknown",
+    "limit_kph": 50,
+    "name": "中正東路與橫湳路口",
+    "city": "桃園市",
+    "enforcement_tags": [
+      "speed",
+      "redlight",
+      "lane"
+    ],
+    "updated_at": "2026-09-18"
+  },
+  {
+    "id": "npa_7320:25.04938,121.29094,unknown",
+    "source": "npa_7320",
+    "type": "fixed",
+    "lat": 25.049377,
+    "lng": 121.29094,
+    "heading": "unknown",
+    "limit_kph": 50,
+    "name": "中正路369號前",
+    "city": "桃園市",
+    "enforcement_tags": [
+      "speed",
+      "ramp"
+    ],
+    "updated_at": "2026-09-18"
+  },
+  {
+    "id": "ty_speed:90",
+    "source": "ty_speed",
+    "type": "fixed",
+    "lat": 25.044203,
+    "lng": 121.29424,
+    "heading": "N",
+    "limit_kph": 50,
+    "name": "中正路8號前(南往北)",
+    "city": "桃園市",
+    "enforcement_tags": [
+      "speed",
+      "redlight"
+    ],
+    "updated_at": "2026-09-18"
+  },
+  {
+    "id": "ty_speed:75",
+    "source": "ty_speed",
+    "type": "fixed",
+    "lat": 24.837442,
+    "lng": 121.24607,
+    "heading": "unknown",
+    "limit_kph": 60,
+    "name": "中正路三坑下坡路段(臺3乙線5K+120)",
+    "city": "桃園市",
+    "enforcement_tags": [
+      "speed",
+      "redlight"
+    ],
+    "updated_at": "2026-09-18"
+  },
+  {
+    "id": "ty_speed:73",
+    "source": "ty_speed",
+    "type": "fixed",
+    "lat": 24.849716,
+    "lng": 121.22926,
+    "heading": "unknown",
+    "limit_kph": 50,
+    "name": "中正路三林段330號前",
+    "city": "桃園市",
+    "enforcement_tags": [
+      "speed",
+      "redlight"
+    ],
+    "updated_at": "2026-09-18"
+  },
+  {
+    "id": "ty_speed:11",
+    "source": "ty_speed",
+    "type": "fixed",
+    "lat": 24.97736,
+    "lng": 121.19523,
+    "heading": "unknown",
+    "limit_kph": 50,
+    "name": "中正路二段239巷口",
+    "city": "桃園市",
+    "enforcement_tags": [
+      "speed",
+      "redlight"
+    ],
+    "updated_at": "2026-09-18"
+  },
+  {
+    "id": "ty_speed:10",
+    "source": "ty_speed",
+    "type": "fixed",
+    "lat": 24.990446,
+    "lng": 121.1744,
+    "heading": "unknown",
+    "limit_kph": 50,
+    "name": "中正路四段353號前",
+    "city": "桃園市",
+    "enforcement_tags": [
+      "speed",
+      "redlight"
+    ],
+    "updated_at": "2026-09-18"
+  },
+  {
+    "id": "ty_speed:14",
+    "source": "ty_speed",
+    "type": "fixed",
+    "lat": 25.008162,
+    "lng": 121.243048,
+    "heading": "both",
+    "limit_kph": 50,
+    "name": "中興路一段206號前",
+    "city": "桃園市",
+    "enforcement_tags": [
+      "speed",
+      "redlight"
+    ],
+    "updated_at": "2026-09-18"
+  },
+  {
+    "id": "ty_speed:76",
+    "source": "ty_speed",
+    "type": "fixed",
+    "lat": 24.880243,
+    "lng": 121.248314,
+    "heading": "unknown",
+    "limit_kph": 50,
+    "name": "中興路九龍段104號前",
+    "city": "桃園市",
+    "enforcement_tags": [
+      "speed",
+      "redlight"
+    ],
+    "updated_at": "2026-09-18"
+  },
+  {
+    "id": "ty_speed:30",
+    "source": "ty_speed",
+    "type": "fixed",
+    "lat": 24.903605,
+    "lng": 121.19139,
+    "heading": "unknown",
+    "limit_kph": 50,
+    "name": "中興路平鎮段305號前",
+    "city": "桃園市",
+    "enforcement_tags": [
+      "speed",
+      "redlight"
+    ],
+    "updated_at": "2026-09-18"
+  },
+  {
+    "id": "ty_speed:29",
+    "source": "ty_speed",
+    "type": "fixed",
+    "lat": 24.898373,
+    "lng": 121.193665,
+    "heading": "unknown",
+    "limit_kph": 50,
+    "name": "中興路與南豐路口",
+    "city": "桃園市",
+    "enforcement_tags": [
+      "speed",
+      "redlight"
+    ],
+    "updated_at": "2026-09-18"
+  },
+  {
+    "id": "npa_7320:24.97797,121.27068,unknown",
+    "source": "npa_7320",
+    "type": "fixed",
+    "lat": 24.977966,
+    "lng": 121.270676,
+    "heading": "unknown",
+    "limit_kph": 50,
+    "name": "中華路544號旁(中華路與永豐口)",
+    "city": "桃園市",
+    "enforcement_tags": [
+      "speed"
+    ],
+    "updated_at": "2026-09-18"
+  },
+  {
+    "id": "ty_speed:15",
+    "source": "ty_speed",
+    "type": "redlight",
+    "lat": 24.965984,
+    "lng": 121.24136,
+    "heading": "unknown",
+    "limit_kph": null,
+    "name": "中華路普忠路口",
+    "city": "桃園市",
+    "enforcement_tags": [
+      "redlight"
+    ],
+    "updated_at": "2026-09-18"
+  },
+  {
+    "id": "npa_7320:24.98595,121.28101,both",
+    "source": "npa_7320",
+    "type": "fixed",
+    "lat": 24.985947,
+    "lng": 121.28101,
+    "heading": "both",
+    "limit_kph": 50,
+    "name": "中華路與茄苳路口",
+    "city": "桃園市",
+    "enforcement_tags": [
+      "speed"
+    ],
+    "updated_at": "2026-09-18"
+  },
+  {
+    "id": "ty_speed:37",
+    "source": "ty_speed",
+    "type": "fixed",
+    "lat": 24.977488,
+    "lng": 121.26988,
+    "heading": "unknown",
+    "limit_kph": 50,
+    "name": "中華路龍壽街口署立桃園醫院前",
+    "city": "桃園市",
+    "enforcement_tags": [
+      "speed",
+      "redlight"
+    ],
+    "updated_at": "2026-09-18"
+  },
+  {
+    "id": "ty_speed:19",
+    "source": "ty_speed",
+    "type": "fixed",
+    "lat": 24.984001,
+    "lng": 121.214294,
+    "heading": "unknown",
+    "limit_kph": 50,
+    "name": "中豐北路與大圳路一段口",
+    "city": "桃園市",
+    "enforcement_tags": [
+      "speed",
+      "redlight"
+    ],
+    "updated_at": "2026-09-18"
+  },
+  {
+    "id": "ty_speed:20",
+    "source": "ty_speed",
+    "type": "fixed",
+    "lat": 24.984825,
+    "lng": 121.2134,
+    "heading": "unknown",
+    "limit_kph": 50,
+    "name": "中豐北路與大圳路一段口",
+    "city": "桃園市",
+    "enforcement_tags": [
+      "speed",
+      "redlight"
+    ],
+    "updated_at": "2026-09-18"
+  },
+  {
+    "id": "npa_7320:24.92842,121.21345,unknown",
+    "source": "npa_7320",
+    "type": "fixed",
+    "lat": 24.928421,
+    "lng": 121.213455,
+    "heading": "unknown",
+    "limit_kph": 50,
+    "name": "中豐路一段166號前",
+    "city": "桃園市",
+    "enforcement_tags": [
+      "speed"
+    ],
+    "updated_at": "2026-09-18"
+  },
+  {
+    "id": "ty_speed:33",
+    "source": "ty_speed",
+    "type": "fixed",
+    "lat": 24.926458,
+    "lng": 121.213036,
+    "heading": "N",
+    "limit_kph": 50,
+    "name": "中豐路一段255號前(南往北)",
+    "city": "桃園市",
+    "enforcement_tags": [
+      "speed",
+      "redlight"
+    ],
+    "updated_at": "2026-09-18"
+  },
+  {
+    "id": "npa_7320:24.92784,121.21336,both",
+    "source": "npa_7320",
+    "type": "fixed",
+    "lat": 24.927835,
+    "lng": 121.213356,
+    "heading": "both",
+    "limit_kph": 50,
+    "name": "中豐路一段與快速路三段口",
+    "city": "桃園市",
+    "enforcement_tags": [
+      "speed"
+    ],
+    "updated_at": "2026-09-18"
+  },
+  {
+    "id": "npa_7320:24.90773,121.21165,both",
+    "source": "npa_7320",
+    "type": "fixed",
+    "lat": 24.907726,
+    "lng": 121.211655,
+    "heading": "both",
+    "limit_kph": 50,
+    "name": "中豐路南勢二段與三興路口",
+    "city": "桃園市",
+    "enforcement_tags": [
+      "speed"
+    ],
+    "updated_at": "2026-09-18"
+  },
+  {
+    "id": "ty_speed:77",
+    "source": "ty_speed",
+    "type": "fixed",
+    "lat": 24.852085,
+    "lng": 121.20464,
+    "heading": "N",
+    "limit_kph": 60,
+    "name": "中豐路台三線50.8K",
+    "city": "桃園市",
+    "enforcement_tags": [
+      "speed",
+      "redlight"
+    ],
+    "updated_at": "2026-09-18"
+  },
+  {
+    "id": "ty_speed:25",
+    "source": "ty_speed",
+    "type": "fixed",
+    "lat": 24.893105,
+    "lng": 121.21205,
+    "heading": "unknown",
+    "limit_kph": 50,
+    "name": "中豐路山頂段531號",
+    "city": "桃園市",
+    "enforcement_tags": [
+      "speed",
+      "redlight"
+    ],
+    "updated_at": "2026-09-18"
+  },
+  {
+    "id": "npa_7320:24.95079,121.21827,both",
+    "source": "npa_7320",
+    "type": "fixed",
+    "lat": 24.950792,
+    "lng": 121.21827,
+    "heading": "both",
+    "limit_kph": 50,
+    "name": "中豐路與延平路一段口",
+    "city": "桃園市",
+    "enforcement_tags": [
+      "speed"
+    ],
+    "updated_at": "2026-09-18"
+  },
+  {
+    "id": "ty_speed:50",
+    "source": "ty_speed",
+    "type": "fixed",
+    "lat": 24.911953,
+    "lng": 121.259544,
+    "heading": "both",
+    "limit_kph": 50,
+    "name": "仁和路二段517巷口",
+    "city": "桃園市",
+    "enforcement_tags": [
+      "speed",
+      "redlight"
+    ],
+    "updated_at": "2026-09-18"
+  },
+  {
+    "id": "npa_7320:24.93055,121.29728,unknown",
+    "source": "npa_7320",
+    "type": "fixed",
+    "lat": 24.930553,
+    "lng": 121.29728,
+    "heading": "unknown",
+    "limit_kph": 50,
+    "name": "介壽路二段1216號對面(介壽路二段與興豐路口)",
+    "city": "桃園市",
+    "enforcement_tags": [
+      "speed"
+    ],
+    "updated_at": "2026-09-18"
+  },
+  {
+    "id": "ty_speed:36",
+    "source": "ty_speed",
+    "type": "fixed",
+    "lat": 24.940912,
+    "lng": 121.2975,
+    "heading": "unknown",
+    "limit_kph": 50,
+    "name": "介壽路二段陸軍218營站前",
+    "city": "桃園市",
+    "enforcement_tags": [
+      "speed",
+      "redlight"
+    ],
+    "updated_at": "2026-09-18"
+  },
+  {
+    "id": "npa_7320:24.98169,121.30725,N",
+    "source": "npa_7320",
+    "type": "fixed",
+    "lat": 24.981688,
+    "lng": 121.30725,
+    "heading": "N",
+    "limit_kph": 30,
+    "name": "介壽路與三民路三段路口",
+    "city": "桃園市",
+    "enforcement_tags": [
+      "speed"
+    ],
+    "updated_at": "2026-09-18"
+  },
+  {
+    "id": "ty_speed:45",
+    "source": "ty_speed",
+    "type": "fixed",
+    "lat": 24.907955,
+    "lng": 121.28657,
+    "heading": "unknown",
+    "limit_kph": 50,
+    "name": "介壽路與仁善街口",
+    "city": "桃園市",
+    "enforcement_tags": [
+      "speed",
+      "redlight"
+    ],
+    "updated_at": "2026-09-18"
+  },
+  {
+    "id": "npa_7320:24.89424,121.32408,unknown",
+    "source": "npa_7320",
+    "type": "fixed",
+    "lat": 24.89424,
+    "lng": 121.32408,
+    "heading": "unknown",
+    "limit_kph": 50,
+    "name": "信義路永福派出所前",
+    "city": "桃園市",
+    "enforcement_tags": [
+      "speed"
+    ],
+    "updated_at": "2026-09-18"
+  },
+  {
+    "id": "ty_speed:42",
+    "source": "ty_speed",
+    "type": "fixed",
+    "lat": 24.89424,
+    "lng": 121.32408,
+    "heading": "N",
+    "limit_kph": 50,
+    "name": "信義路永福派出所前",
+    "city": "桃園市",
+    "enforcement_tags": [
+      "speed",
+      "redlight"
+    ],
+    "updated_at": "2026-09-18"
+  },
+  {
+    "id": "ty_speed:89",
+    "source": "ty_speed",
+    "type": "fixed",
+    "lat": 25.064642,
+    "lng": 121.339,
+    "heading": "unknown",
+    "limit_kph": 40,
+    "name": "八德一路與八德二路口",
+    "city": "桃園市",
+    "enforcement_tags": [
+      "speed",
+      "redlight"
+    ],
+    "updated_at": "2026-09-18"
+  },
+  {
+    "id": "ty_speed:34",
+    "source": "ty_speed",
+    "type": "fixed",
+    "lat": 24.920957,
+    "lng": 121.196328,
+    "heading": "unknown",
+    "limit_kph": 50,
+    "name": "南平路二段與南平路二段333巷口旁",
+    "city": "桃園市",
+    "enforcement_tags": [
+      "speed",
+      "redlight"
+    ],
+    "updated_at": "2026-09-18"
+  },
+  {
+    "id": "ty_speed:86",
+    "source": "ty_speed",
+    "type": "fixed",
+    "lat": 25.047396,
+    "lng": 121.25152,
+    "heading": "S",
+    "limit_kph": 60,
+    "name": "南青路(台31線)3K＋150",
+    "city": "桃園市",
+    "enforcement_tags": [
+      "speed",
+      "redlight"
+    ],
+    "updated_at": "2026-09-18"
+  },
+  {
+    "id": "ty_speed:85",
+    "source": "ty_speed",
+    "type": "fixed",
+    "lat": 25.041563,
+    "lng": 121.244684,
+    "heading": "N",
+    "limit_kph": 60,
+    "name": "南青路與大華北街口(台31線往南崁方向)",
+    "city": "桃園市",
+    "enforcement_tags": [
+      "speed",
+      "redlight"
+    ],
+    "updated_at": "2026-09-18"
+  },
+  {
+    "id": "ty_speed:108",
+    "source": "ty_speed",
+    "type": "fixed",
+    "lat": 24.955013,
+    "lng": 121.01196,
+    "heading": "N",
+    "limit_kph": 70,
+    "name": "台15線59K處",
+    "city": "桃園市",
+    "enforcement_tags": [
+      "speed",
+      "redlight"
+    ],
+    "updated_at": "2026-09-18"
+  },
+  {
+    "id": "ty_speed:13",
+    "source": "ty_speed",
+    "type": "fixed",
+    "lat": 24.991371,
+    "lng": 121.193,
+    "heading": "N",
+    "limit_kph": 70,
+    "name": "台31線12.5K",
+    "city": "桃園市",
+    "enforcement_tags": [
+      "speed",
+      "redlight"
+    ],
+    "updated_at": "2026-09-18"
+  },
+  {
+    "id": "npa_7320:25.02710,121.22922,unknown",
+    "source": "npa_7320",
+    "type": "fixed",
+    "lat": 25.0271,
+    "lng": 121.22922,
+    "heading": "unknown",
+    "limit_kph": 50,
+    "name": "台31線近6K處(高鐵北路三段與中正東路二段口)",
+    "city": "桃園市",
+    "enforcement_tags": [
+      "speed"
+    ],
+    "updated_at": "2026-09-18"
+  },
+  {
+    "id": "ty_speed:98",
+    "source": "ty_speed",
+    "type": "fixed",
+    "lat": 25.079789,
+    "lng": 121.168794,
+    "heading": "S",
+    "limit_kph": 90,
+    "name": "台61線29.3K",
+    "city": "桃園市",
+    "enforcement_tags": [
+      "speed",
+      "redlight"
+    ],
+    "updated_at": "2026-09-18"
+  },
+  {
+    "id": "ty_speed:99",
+    "source": "ty_speed",
+    "type": "fixed",
+    "lat": 25.079277,
+    "lng": 121.16765,
+    "heading": "N",
+    "limit_kph": 90,
+    "name": "台61線29.5K",
+    "city": "桃園市",
+    "enforcement_tags": [
+      "speed",
+      "redlight"
+    ],
+    "updated_at": "2026-09-18"
+  },
+  {
+    "id": "npa_7320:25.04487,121.07834,S",
+    "source": "npa_7320",
+    "type": "fixed",
+    "lat": 25.044872,
+    "lng": 121.07834,
+    "heading": "S",
+    "limit_kph": 90,
+    "name": "台61線39.6K",
+    "city": "桃園市",
+    "enforcement_tags": [
+      "speed"
+    ],
+    "updated_at": "2026-09-18"
+  },
+  {
+    "id": "ty_speed:101",
+    "source": "ty_speed",
+    "type": "fixed",
+    "lat": 25.044822,
+    "lng": 121.078292,
+    "heading": "S",
+    "limit_kph": 90,
+    "name": "台61線39.6K",
+    "city": "桃園市",
+    "enforcement_tags": [
+      "speed",
+      "redlight"
+    ],
+    "updated_at": "2026-09-18"
+  },
+  {
+    "id": "npa_7320:25.03550,121.06091,both",
+    "source": "npa_7320",
+    "type": "section",
+    "lat": 25.035498,
+    "lng": 121.060905,
+    "heading": "both",
+    "limit_kph": 90,
+    "name": "台61線41.5K至46.9K(高架)",
+    "city": "桃園市",
+    "enforcement_tags": [
+      "speed"
+    ],
+    "updated_at": "2026-09-18"
+  },
+  {
+    "id": "ty_speed:109",
+    "source": "ty_speed",
+    "type": "fixed",
+    "lat": 25.013884,
+    "lng": 121.03625,
+    "heading": "S",
+    "limit_kph": 50,
+    "name": "台61線南下平面50.8K處",
+    "city": "桃園市",
+    "enforcement_tags": [
+      "speed",
+      "redlight"
+    ],
+    "updated_at": "2026-09-18"
+  },
+  {
+    "id": "npa_7320:25.01564,121.07962,E",
+    "source": "npa_7320",
+    "type": "fixed",
+    "lat": 25.015636,
+    "lng": 121.07962,
+    "heading": "E",
+    "limit_kph": 80,
+    "name": "台66線3k至14.8k",
+    "city": "桃園市",
+    "enforcement_tags": [
+      "speed"
+    ],
+    "updated_at": "2026-09-18"
+  },
+  {
+    "id": "npa_7320:24.84832,121.33443,both",
+    "source": "npa_7320",
+    "type": "section",
+    "lat": 24.84832,
+    "lng": 121.33443,
+    "heading": "both",
+    "limit_kph": 40,
+    "name": "台七乙線12.1k至8.2k",
+    "city": "桃園市",
+    "enforcement_tags": [
+      "speed"
+    ],
+    "updated_at": "2026-09-18"
+  },
+  {
+    "id": "npa_7320:24.85381,121.35619,both",
+    "source": "npa_7320",
+    "type": "fixed",
+    "lat": 24.853813,
+    "lng": 121.356186,
+    "heading": "both",
+    "limit_kph": 40,
+    "name": "台七乙線8.3K處",
+    "city": "桃園市",
+    "enforcement_tags": [
+      "speed"
+    ],
+    "updated_at": "2026-09-18"
+  },
+  {
+    "id": "ty_speed:53",
+    "source": "ty_speed",
+    "type": "fixed",
+    "lat": 24.85182,
+    "lng": 121.35199,
+    "heading": "unknown",
+    "limit_kph": 40,
+    "name": "台七乙線8.8K處",
+    "city": "桃園市",
+    "enforcement_tags": [
+      "speed",
+      "redlight"
+    ],
+    "updated_at": "2026-09-18"
+  },
+  {
+    "id": "ty_speed:52",
+    "source": "ty_speed",
+    "type": "fixed",
+    "lat": 24.849945,
+    "lng": 121.351234,
+    "heading": "both",
+    "limit_kph": 40,
+    "name": "台七乙線9.1K處",
+    "city": "桃園市",
+    "enforcement_tags": [
+      "speed",
+      "redlight"
+    ],
+    "updated_at": "2026-09-18"
+  },
+  {
+    "id": "ty_speed:56",
+    "source": "ty_speed",
+    "type": "fixed",
+    "lat": 24.813554,
+    "lng": 121.353654,
+    "heading": "both",
+    "limit_kph": 40,
+    "name": "台七線17.9K處",
+    "city": "桃園市",
+    "enforcement_tags": [
+      "speed",
+      "redlight"
+    ],
+    "updated_at": "2026-09-18"
+  },
+  {
+    "id": "ty_speed:55",
+    "source": "ty_speed",
+    "type": "fixed",
+    "lat": 24.79405,
+    "lng": 121.36436,
+    "heading": "unknown",
+    "limit_kph": 40,
+    "name": "台七線羅浮82號",
+    "city": "桃園市",
+    "enforcement_tags": [
+      "speed",
+      "redlight"
+    ],
+    "updated_at": "2026-09-18"
+  },
+  {
+    "id": "npa_7320:24.89377,121.32434,both",
+    "source": "npa_7320",
+    "type": "section",
+    "lat": 24.893774,
+    "lng": 121.32434,
+    "heading": "both",
+    "limit_kph": 50,
+    "name": "台三線31.8k至30.5k",
+    "city": "桃園市",
+    "enforcement_tags": [
+      "speed"
+    ],
+    "updated_at": "2026-09-18"
+  },
+  {
+    "id": "ty_speed:117",
+    "source": "ty_speed",
+    "type": "section",
+    "lat": 24.852131,
+    "lng": 121.204479,
+    "heading": "S",
+    "limit_kph": 60,
+    "name": "台三線50.5K新龍路口至51.7K健康路口",
+    "city": "桃園市",
+    "enforcement_tags": [
+      "speed"
+    ],
+    "updated_at": "2026-09-18"
+  },
+  {
+    "id": "npa_7320:24.85213,121.20448,both",
+    "source": "npa_7320",
+    "type": "section",
+    "lat": 24.85213,
+    "lng": 121.204475,
+    "heading": "both",
+    "limit_kph": 60,
+    "name": "台三線50.5k至51.7k",
+    "city": "桃園市",
+    "enforcement_tags": [
+      "speed"
+    ],
+    "updated_at": "2026-09-18"
+  },
+  {
+    "id": "ty_speed:118",
+    "source": "ty_speed",
+    "type": "section",
+    "lat": 24.844069,
+    "lng": 121.21105,
+    "heading": "N",
+    "limit_kph": 60,
+    "name": "台三線51.7K健康路口至50.5K新龍路口",
+    "city": "桃園市",
+    "enforcement_tags": [
+      "speed"
+    ],
+    "updated_at": "2026-09-18"
+  },
+  {
+    "id": "ty_speed:94",
+    "source": "ty_speed",
+    "type": "fixed",
+    "lat": 25.04613,
+    "lng": 121.18615,
+    "heading": "unknown",
+    "limit_kph": 50,
+    "name": "和平西路一段447號前",
+    "city": "桃園市",
+    "enforcement_tags": [
+      "speed",
+      "redlight"
+    ],
+    "updated_at": "2026-09-18"
+  },
+  {
+    "id": "npa_7320:24.95710,121.31319,both",
+    "source": "npa_7320",
+    "type": "fixed",
+    "lat": 24.957096,
+    "lng": 121.31319,
+    "heading": "both",
+    "limit_kph": 40,
+    "name": "和平路552號旁",
+    "city": "桃園市",
+    "enforcement_tags": [
+      "speed"
+    ],
+    "updated_at": "2026-09-18"
+  },
+  {
+    "id": "ty_speed:38",
+    "source": "ty_speed",
+    "type": "fixed",
+    "lat": 24.960634,
+    "lng": 121.318436,
+    "heading": "unknown",
+    "limit_kph": 50,
+    "name": "和強路127號前",
+    "city": "桃園市",
+    "enforcement_tags": [
+      "speed",
+      "redlight"
+    ],
+    "updated_at": "2026-09-18"
+  },
+  {
+    "id": "ty_speed:35",
+    "source": "ty_speed",
+    "type": "fixed",
+    "lat": 24.961102,
+    "lng": 121.31854,
+    "heading": "E",
+    "limit_kph": 50,
+    "name": "和強路58號前(西往東)",
+    "city": "桃園市",
+    "enforcement_tags": [
+      "speed",
+      "redlight"
+    ],
+    "updated_at": "2026-09-18"
+  },
+  {
+    "id": "ty_speed:92",
+    "source": "ty_speed",
+    "type": "fixed",
+    "lat": 25.107386,
+    "lng": 121.244095,
+    "heading": "N",
+    "limit_kph": 70,
+    "name": "國際路二段與中央路口",
+    "city": "桃園市",
+    "enforcement_tags": [
+      "speed",
+      "redlight"
+    ],
+    "updated_at": "2026-09-18"
+  },
+  {
+    "id": "npa_7320:25.00214,121.28683,both",
+    "source": "npa_7320",
+    "type": "fixed",
+    "lat": 25.002138,
+    "lng": 121.28683,
+    "heading": "both",
+    "limit_kph": 50,
+    "name": "國際路二段與大興西路三段路口",
+    "city": "桃園市",
+    "enforcement_tags": [
+      "speed"
+    ],
+    "updated_at": "2026-09-18"
+  },
+  {
+    "id": "ty_speed:48",
+    "source": "ty_speed",
+    "type": "fixed",
+    "lat": 24.908733,
+    "lng": 121.27918,
+    "heading": "unknown",
+    "limit_kph": 50,
+    "name": "埔頂路二段72號前",
+    "city": "桃園市",
+    "enforcement_tags": [
+      "speed",
+      "redlight"
+    ],
+    "updated_at": "2026-09-18"
+  },
+  {
+    "id": "npa_7320:24.86548,121.22243,both",
+    "source": "npa_7320",
+    "type": "fixed",
+    "lat": 24.865482,
+    "lng": 121.22243,
+    "heading": "both",
+    "limit_kph": 50,
+    "name": "大昌路二段145-1號前(大昌路二段與五福街口)",
+    "city": "桃園市",
+    "enforcement_tags": [
+      "speed"
+    ],
+    "updated_at": "2026-09-18"
+  },
+  {
+    "id": "ty_speed:93",
+    "source": "ty_speed",
+    "type": "fixed",
+    "lat": 25.055984,
+    "lng": 121.2277,
+    "heading": "unknown",
+    "limit_kph": 50,
+    "name": "大海村1鄰7號(桃5線4.8k)",
+    "city": "桃園市",
+    "enforcement_tags": [
+      "speed",
+      "redlight"
+    ],
+    "updated_at": "2026-09-18"
+  },
+  {
+    "id": "ty_speed:115",
+    "source": "ty_speed",
+    "type": "section",
+    "lat": 24.896087,
+    "lng": 121.333096,
+    "heading": "S",
+    "limit_kph": 50,
+    "name": "大溪區台三線30.5K至31.8K",
+    "city": "桃園市",
+    "enforcement_tags": [
+      "speed"
+    ],
+    "updated_at": "2026-09-18"
+  },
+  {
+    "id": "ty_speed:116",
+    "source": "ty_speed",
+    "type": "section",
+    "lat": 24.893774,
+    "lng": 121.324342,
+    "heading": "N",
+    "limit_kph": 50,
+    "name": "大溪區台三線31.8K至30.5K",
+    "city": "桃園市",
+    "enforcement_tags": [
+      "speed"
+    ],
+    "updated_at": "2026-09-18"
+  },
+  {
+    "id": "npa_7320:25.03403,121.24809,unknown",
+    "source": "npa_7320",
+    "type": "fixed",
+    "lat": 25.034035,
+    "lng": 121.24809,
+    "heading": "unknown",
+    "limit_kph": 50,
+    "name": "大竹北路386號旁",
+    "city": "桃園市",
+    "enforcement_tags": [
+      "speed"
+    ],
+    "updated_at": "2026-09-18"
+  },
+  {
+    "id": "ty_speed:88",
+    "source": "ty_speed",
+    "type": "fixed",
+    "lat": 25.04252,
+    "lng": 121.236725,
+    "heading": "unknown",
+    "limit_kph": 50,
+    "name": "大竹北路386號旁",
+    "city": "桃園市",
+    "enforcement_tags": [
+      "speed",
+      "redlight"
+    ],
+    "updated_at": "2026-09-18"
+  },
+  {
+    "id": "ty_speed:82",
+    "source": "ty_speed",
+    "type": "fixed",
+    "lat": 25.014542,
+    "lng": 121.2712,
+    "heading": "unknown",
+    "limit_kph": 50,
+    "name": "大竹路109號前",
+    "city": "桃園市",
+    "enforcement_tags": [
+      "speed",
+      "redlight"
+    ],
+    "updated_at": "2026-09-18"
+  },
+  {
+    "id": "ty_speed:4",
+    "source": "ty_speed",
+    "type": "fixed",
+    "lat": 25.005877,
+    "lng": 121.29077,
+    "heading": "unknown",
+    "limit_kph": 50,
+    "name": "大興西路與正光街口",
+    "city": "桃園市",
+    "enforcement_tags": [
+      "speed",
+      "redlight",
+      "lane",
+      "ramp"
+    ],
+    "updated_at": "2026-09-18"
+  },
+  {
+    "id": "ty_speed:5",
+    "source": "ty_speed",
+    "type": "fixed",
+    "lat": 25.005362,
+    "lng": 121.2906,
+    "heading": "unknown",
+    "limit_kph": 50,
+    "name": "大興西路與正光街口",
+    "city": "桃園市",
+    "enforcement_tags": [
+      "speed",
+      "redlight",
+      "lane"
+    ],
+    "updated_at": "2026-09-18"
+  },
+  {
+    "id": "ty_speed:103",
+    "source": "ty_speed",
+    "type": "fixed",
+    "lat": 25.053803,
+    "lng": 121.156023,
+    "heading": "both",
+    "limit_kph": 50,
+    "name": "大觀路一段80號前",
+    "city": "桃園市",
+    "enforcement_tags": [
+      "speed",
+      "redlight"
+    ],
+    "updated_at": "2026-09-18"
+  },
+  {
+    "id": "ty_speed:46",
+    "source": "ty_speed",
+    "type": "fixed",
+    "lat": 24.918503,
+    "lng": 121.29937,
+    "heading": "unknown",
+    "limit_kph": 40,
+    "name": "大鶯路769號",
+    "city": "桃園市",
+    "enforcement_tags": [
+      "speed",
+      "redlight"
+    ],
+    "updated_at": "2026-09-18"
+  },
+  {
+    "id": "ty_speed:81",
+    "source": "ty_speed",
+    "type": "fixed",
+    "lat": 25.045538,
+    "lng": 121.266235,
+    "heading": "unknown",
+    "limit_kph": 40,
+    "name": "富國路130號前",
+    "city": "桃園市",
+    "enforcement_tags": [
+      "speed",
+      "redlight"
+    ],
+    "updated_at": "2026-09-18"
+  },
+  {
+    "id": "ty_speed:3",
+    "source": "ty_speed",
+    "type": "fixed",
+    "lat": 25.014463,
+    "lng": 121.285835,
+    "heading": "unknown",
+    "limit_kph": 50,
+    "name": "富國路379號對面",
+    "city": "桃園市",
+    "enforcement_tags": [
+      "speed",
+      "redlight"
+    ],
+    "updated_at": "2026-09-18"
+  },
+  {
+    "id": "ty_speed:84",
+    "source": "ty_speed",
+    "type": "fixed",
+    "lat": 25.039837,
+    "lng": 121.26845,
+    "heading": "both",
+    "limit_kph": 50,
+    "name": "富國路二段360號",
+    "city": "桃園市",
+    "enforcement_tags": [
+      "speed",
+      "redlight"
+    ],
+    "updated_at": "2026-09-18"
+  },
+  {
+    "id": "ty_speed:87",
+    "source": "ty_speed",
+    "type": "fixed",
+    "lat": 25.081982,
+    "lng": 121.30809,
+    "heading": "unknown",
+    "limit_kph": 40,
+    "name": "山林路二段655號前",
+    "city": "桃園市",
+    "enforcement_tags": [
+      "speed",
+      "redlight"
+    ],
+    "updated_at": "2026-09-18"
+  },
+  {
+    "id": "ty_speed:43",
+    "source": "ty_speed",
+    "type": "fixed",
+    "lat": 24.894299,
+    "lng": 121.279785,
+    "heading": "unknown",
+    "limit_kph": 50,
+    "name": "崎頂下坡路段",
+    "city": "桃園市",
+    "enforcement_tags": [
+      "speed",
+      "redlight"
+    ],
+    "updated_at": "2026-09-18"
+  },
+  {
+    "id": "ty_speed:47",
+    "source": "ty_speed",
+    "type": "fixed",
+    "lat": 24.826963,
+    "lng": 121.266235,
+    "heading": "unknown",
+    "limit_kph": 60,
+    "name": "康莊路5段6號",
+    "city": "桃園市",
+    "enforcement_tags": [
+      "speed",
+      "redlight"
+    ],
+    "updated_at": "2026-09-18"
+  },
+  {
+    "id": "ty_speed:51",
+    "source": "ty_speed",
+    "type": "fixed",
+    "lat": 24.846693,
+    "lng": 121.27307,
+    "heading": "unknown",
+    "limit_kph": 60,
+    "name": "康莊路三段632號對面(台4現34K+200處)",
+    "city": "桃園市",
+    "enforcement_tags": [
+      "speed",
+      "redlight"
+    ],
+    "updated_at": "2026-09-18"
+  },
+  {
+    "id": "npa_7320:24.95915,121.22454,unknown",
+    "source": "npa_7320",
+    "type": "fixed",
+    "lat": 24.959152,
+    "lng": 121.22454,
+    "heading": "unknown",
+    "limit_kph": 50,
+    "name": "延平路368號對面",
+    "city": "桃園市",
+    "enforcement_tags": [
+      "speed"
+    ],
+    "updated_at": "2026-09-18"
+  },
+  {
+    "id": "ty_speed:28",
+    "source": "ty_speed",
+    "type": "fixed",
+    "lat": 24.93786,
+    "lng": 121.20095,
+    "heading": "unknown",
+    "limit_kph": 50,
+    "name": "延平路三段260巷口前",
+    "city": "桃園市",
+    "enforcement_tags": [
+      "speed",
+      "redlight"
+    ],
+    "updated_at": "2026-09-18"
+  },
+  {
+    "id": "npa_7320:24.92584,121.28121,unknown",
+    "source": "npa_7320",
+    "type": "fixed",
+    "lat": 24.925838,
+    "lng": 121.28121,
+    "heading": "unknown",
+    "limit_kph": 50,
+    "name": "建德路92號前(建德路與豐德路口)",
+    "city": "桃園市",
+    "enforcement_tags": [
+      "speed"
+    ],
+    "updated_at": "2026-09-18"
+  },
+  {
+    "id": "npa_7320:24.93096,121.28117,unknown",
+    "source": "npa_7320",
+    "type": "fixed",
+    "lat": 24.930964,
+    "lng": 121.28117,
+    "heading": "unknown",
+    "limit_kph": 50,
+    "name": "建德路與長興路口",
+    "city": "桃園市",
+    "enforcement_tags": [
+      "speed"
+    ],
+    "updated_at": "2026-09-18"
+  },
+  {
+    "id": "npa_7320:25.05788,121.36546,both",
+    "source": "npa_7320",
+    "type": "fixed",
+    "lat": 25.05788,
+    "lng": 121.36546,
+    "heading": "both",
+    "limit_kph": 50,
+    "name": "復興一路218號前(復興一路與文化二路口)",
+    "city": "桃園市",
+    "enforcement_tags": [
+      "speed"
+    ],
+    "updated_at": "2026-09-18"
+  },
+  {
+    "id": "ty_speed:58",
+    "source": "ty_speed",
+    "type": "fixed",
+    "lat": 25.04303,
+    "lng": 121.369965,
+    "heading": "unknown",
+    "limit_kph": 50,
+    "name": "復興三路500號對面",
+    "city": "桃園市",
+    "enforcement_tags": [
+      "speed",
+      "redlight"
+    ],
+    "updated_at": "2026-09-18"
+  },
+  {
+    "id": "npa_7320:24.99038,121.31265,N",
+    "source": "npa_7320",
+    "type": "fixed",
+    "lat": 24.990383,
+    "lng": 121.31265,
+    "heading": "N",
+    "limit_kph": 50,
+    "name": "復興路129號前(復興路與中正路口)",
+    "city": "桃園市",
+    "enforcement_tags": [
+      "speed"
+    ],
+    "updated_at": "2026-09-18"
+  },
+  {
+    "id": "ty_speed:49",
+    "source": "ty_speed",
+    "type": "fixed",
+    "lat": 24.880772,
+    "lng": 121.2889,
+    "heading": "unknown",
+    "limit_kph": 40,
+    "name": "復興路二段20號前",
+    "city": "桃園市",
+    "enforcement_tags": [
+      "speed",
+      "redlight"
+    ],
+    "updated_at": "2026-09-18"
+  },
+  {
+    "id": "npa_7320:24.98959,121.31011,unknown",
+    "source": "npa_7320",
+    "type": "fixed",
+    "lat": 24.989588,
+    "lng": 121.31011,
+    "heading": "unknown",
+    "limit_kph": 50,
+    "name": "復興路與民族路口",
+    "city": "桃園市",
+    "enforcement_tags": [
+      "speed"
+    ],
+    "updated_at": "2026-09-18"
+  },
+  {
+    "id": "npa_7320:24.99106,121.31512,unknown",
+    "source": "npa_7320",
+    "type": "fixed",
+    "lat": 24.991064,
+    "lng": 121.315125,
+    "heading": "unknown",
+    "limit_kph": 50,
+    "name": "復興路與民生路口",
+    "city": "桃園市",
+    "enforcement_tags": [
+      "speed"
+    ],
+    "updated_at": "2026-09-18"
+  },
+  {
+    "id": "ty_speed:63",
+    "source": "ty_speed",
+    "type": "fixed",
+    "lat": 25.035666,
+    "lng": 121.35543,
+    "heading": "both",
+    "limit_kph": 60,
+    "name": "忠義路一段18K+660前",
+    "city": "桃園市",
+    "enforcement_tags": [
+      "speed",
+      "redlight"
+    ],
+    "updated_at": "2026-09-18"
+  },
+  {
+    "id": "ty_speed:32",
+    "source": "ty_speed",
+    "type": "fixed",
+    "lat": 24.903872,
+    "lng": 121.23328,
+    "heading": "unknown",
+    "limit_kph": 50,
+    "name": "快速路一段(66線快速路24K160下方)",
+    "city": "桃園市",
+    "enforcement_tags": [
+      "speed",
+      "redlight",
+      "lane"
+    ],
+    "updated_at": "2026-09-18"
+  },
+  {
+    "id": "ty_speed:1",
+    "source": "ty_speed",
+    "type": "fixed",
+    "lat": 25.00729,
+    "lng": 121.32475,
+    "heading": "unknown",
+    "limit_kph": 40,
+    "name": "成功路三段235號前",
+    "city": "桃園市",
+    "enforcement_tags": [
+      "speed",
+      "redlight"
+    ],
+    "updated_at": "2026-09-18"
+  },
+  {
+    "id": "npa_7320:25.02501,121.36954,W",
+    "source": "npa_7320",
+    "type": "fixed",
+    "lat": 25.025007,
+    "lng": 121.36954,
+    "heading": "W",
+    "limit_kph": 50,
+    "name": "振興路1051之1號前(振興路與西勢湖路口)",
+    "city": "桃園市",
+    "enforcement_tags": [
+      "speed"
+    ],
+    "updated_at": "2026-09-18"
+  },
+  {
+    "id": "ty_speed:64",
+    "source": "ty_speed",
+    "type": "fixed",
+    "lat": 25.029663,
+    "lng": 121.37497,
+    "heading": "unknown",
+    "limit_kph": 50,
+    "name": "振興路1169號前",
+    "city": "桃園市",
+    "enforcement_tags": [
+      "speed",
+      "redlight"
+    ],
+    "updated_at": "2026-09-18"
+  },
+  {
+    "id": "ty_speed:61",
+    "source": "ty_speed",
+    "type": "fixed",
+    "lat": 25.021631,
+    "lng": 121.362755,
+    "heading": "unknown",
+    "limit_kph": 50,
+    "name": "振興路829巷口旁",
+    "city": "桃園市",
+    "enforcement_tags": [
+      "speed",
+      "redlight"
+    ],
+    "updated_at": "2026-09-18"
+  },
+  {
+    "id": "ty_speed:8",
+    "source": "ty_speed",
+    "type": "fixed",
+    "lat": 24.996,
+    "lng": 121.290825,
+    "heading": "both",
+    "limit_kph": 40,
+    "name": "文中路(中興國中前)",
+    "city": "桃園市",
+    "enforcement_tags": [
+      "speed",
+      "redlight"
+    ],
+    "updated_at": "2026-09-18"
+  },
+  {
+    "id": "ty_speed:83",
+    "source": "ty_speed",
+    "type": "fixed",
+    "lat": 24.989258,
+    "lng": 121.262245,
+    "heading": "unknown",
+    "limit_kph": 50,
+    "name": "文中路一段265巷前",
+    "city": "桃園市",
+    "enforcement_tags": [
+      "speed",
+      "redlight"
+    ],
+    "updated_at": "2026-09-18"
+  },
+  {
+    "id": "ty_speed:67",
+    "source": "ty_speed",
+    "type": "fixed",
+    "lat": 25.05708,
+    "lng": 121.37406,
+    "heading": "unknown",
+    "limit_kph": 60,
+    "name": "文化一路與復興二路口",
+    "city": "桃園市",
+    "enforcement_tags": [
+      "speed",
+      "redlight",
+      "lane"
+    ],
+    "updated_at": "2026-09-18"
+  },
+  {
+    "id": "npa_7320:25.04026,121.38541,both",
+    "source": "npa_7320",
+    "type": "fixed",
+    "lat": 25.040264,
+    "lng": 121.385414,
+    "heading": "both",
+    "limit_kph": 60,
+    "name": "文化一路與文青路口",
+    "city": "桃園市",
+    "enforcement_tags": [
+      "speed"
+    ],
+    "updated_at": "2026-09-18"
+  },
+  {
+    "id": "ty_speed:68",
+    "source": "ty_speed",
+    "type": "redlight",
+    "lat": 25.056957,
+    "lng": 121.3671,
+    "heading": "unknown",
+    "limit_kph": null,
+    "name": "文化二路與文昌一街口",
+    "city": "桃園市",
+    "enforcement_tags": [
+      "redlight",
+      "lane"
+    ],
+    "updated_at": "2026-09-18"
+  },
+  {
+    "id": "npa_7320:24.96468,121.01534,both",
+    "source": "npa_7320",
+    "type": "fixed",
+    "lat": 24.96468,
+    "lng": 121.01534,
+    "heading": "both",
+    "limit_kph": 70,
+    "name": "文化路二段與深圳路口",
+    "city": "桃園市",
+    "enforcement_tags": [
+      "speed"
+    ],
+    "updated_at": "2026-09-18"
+  },
+  {
+    "id": "ty_speed:12",
+    "source": "ty_speed",
+    "type": "fixed",
+    "lat": 24.991396,
+    "lng": 121.222,
+    "heading": "unknown",
+    "limit_kph": 50,
+    "name": "新生路三段192號前",
+    "city": "桃園市",
+    "enforcement_tags": [
+      "speed",
+      "redlight"
+    ],
+    "updated_at": "2026-09-18"
+  },
+  {
+    "id": "ty_speed:39",
+    "source": "ty_speed",
+    "type": "fixed",
+    "lat": 24.926731,
+    "lng": 121.25918,
+    "heading": "unknown",
+    "limit_kph": 50,
+    "name": "新生路段近龍宮街36巷9弄口",
+    "city": "桃園市",
+    "enforcement_tags": [
+      "speed",
+      "redlight"
+    ],
+    "updated_at": "2026-09-18"
+  },
+  {
+    "id": "npa_7320:24.94829,121.28381,both",
+    "source": "npa_7320",
+    "type": "fixed",
+    "lat": 24.94829,
+    "lng": 121.283806,
+    "heading": "both",
+    "limit_kph": 50,
+    "name": "新興路與廣興路口",
+    "city": "桃園市",
+    "enforcement_tags": [
+      "speed"
+    ],
+    "updated_at": "2026-09-18"
+  },
+  {
+    "id": "ty_speed:2",
+    "source": "ty_speed",
+    "type": "fixed",
+    "lat": 25.005,
+    "lng": 121.31246,
+    "heading": "unknown",
+    "limit_kph": 50,
+    "name": "春日路561號前",
+    "city": "桃園市",
+    "enforcement_tags": [
+      "speed",
+      "redlight"
+    ],
+    "updated_at": "2026-09-18"
+  },
+  {
+    "id": "npa_7320:25.00623,121.31216,both",
+    "source": "npa_7320",
+    "type": "fixed",
+    "lat": 25.006226,
+    "lng": 121.312164,
+    "heading": "both",
+    "limit_kph": 50,
+    "name": "春日路與民光東路口",
+    "city": "桃園市",
+    "enforcement_tags": [
+      "speed"
+    ],
+    "updated_at": "2026-09-18"
+  },
+  {
+    "id": "ty_speed:21",
+    "source": "ty_speed",
+    "type": "fixed",
+    "lat": 24.950453,
+    "lng": 121.26084,
+    "heading": "unknown",
+    "limit_kph": 50,
+    "name": "晉元路180號對面",
+    "city": "桃園市",
+    "enforcement_tags": [
+      "speed",
+      "redlight"
+    ],
+    "updated_at": "2026-09-18"
+  },
+  {
+    "id": "ty_speed:17",
+    "source": "ty_speed",
+    "type": "fixed",
+    "lat": 24.954819,
+    "lng": 121.25116,
+    "heading": "unknown",
+    "limit_kph": 50,
+    "name": "普忠路581巷口",
+    "city": "桃園市",
+    "enforcement_tags": [
+      "speed",
+      "redlight"
+    ],
+    "updated_at": "2026-09-18"
+  },
+  {
+    "id": "ty_speed:18",
+    "source": "ty_speed",
+    "type": "fixed",
+    "lat": 24.952522,
+    "lng": 121.25115,
+    "heading": "unknown",
+    "limit_kph": 50,
+    "name": "普忠路770巷口",
+    "city": "桃園市",
+    "enforcement_tags": [
+      "speed",
+      "redlight"
+    ],
+    "updated_at": "2026-09-18"
+  },
+  {
+    "id": "ty_speed:105",
+    "source": "ty_speed",
+    "type": "fixed",
+    "lat": 25.019229,
+    "lng": 121.169109,
+    "heading": "both",
+    "limit_kph": 50,
+    "name": "月桃路三段256號前",
+    "city": "桃園市",
+    "enforcement_tags": [
+      "speed",
+      "redlight"
+    ],
+    "updated_at": "2026-09-18"
+  },
+  {
+    "id": "ty_speed:54",
+    "source": "ty_speed",
+    "type": "fixed",
+    "lat": 24.885729,
+    "lng": 121.28862,
+    "heading": "unknown",
+    "limit_kph": 50,
+    "name": "月眉路1號前約120M處",
+    "city": "桃園市",
+    "enforcement_tags": [
+      "speed",
+      "redlight"
+    ],
+    "updated_at": "2026-09-18"
+  },
+  {
+    "id": "ty_speed:60",
+    "source": "ty_speed",
+    "type": "fixed",
+    "lat": 25.008944,
+    "lng": 121.37507,
+    "heading": "N",
+    "limit_kph": 50,
+    "name": "東萬壽路622號前",
+    "city": "桃園市",
+    "enforcement_tags": [
+      "speed",
+      "redlight"
+    ],
+    "updated_at": "2026-09-18"
+  },
+  {
+    "id": "ty_speed:59",
+    "source": "ty_speed",
+    "type": "fixed",
+    "lat": 25.009476,
+    "lng": 121.37637,
+    "heading": "S",
+    "limit_kph": 50,
+    "name": "東萬壽路與龍校街121巷6弄口",
+    "city": "桃園市",
+    "enforcement_tags": [
+      "speed",
+      "redlight"
+    ],
+    "updated_at": "2026-09-18"
+  },
+  {
+    "id": "ty_speed:57",
+    "source": "ty_speed",
+    "type": "fixed",
+    "lat": 24.800322,
+    "lng": 121.307951,
+    "heading": "both",
+    "limit_kph": 30,
+    "name": "桃118縣道49K處",
+    "city": "桃園市",
+    "enforcement_tags": [
+      "speed",
+      "redlight"
+    ],
+    "updated_at": "2026-09-18"
+  },
+  {
+    "id": "npa_7320:24.79799,121.32926,both",
+    "source": "npa_7320",
+    "type": "fixed",
+    "lat": 24.79799,
+    "lng": 121.32926,
+    "heading": "both",
+    "limit_kph": 30,
+    "name": "桃118縣道52.5K處",
+    "city": "桃園市",
+    "enforcement_tags": [
+      "speed"
+    ],
+    "updated_at": "2026-09-18"
+  },
+  {
+    "id": "npa_7320:24.89299,121.18497,N",
+    "source": "npa_7320",
+    "type": "fixed",
+    "lat": 24.89299,
+    "lng": 121.184975,
+    "heading": "N",
+    "limit_kph": 40,
+    "name": "桃園市平鎮區梅獅路二段",
+    "city": "桃園市",
+    "enforcement_tags": [
+      "speed"
+    ],
+    "updated_at": "2026-09-18"
+  },
+  {
+    "id": "ty_speed:111",
+    "source": "ty_speed",
+    "type": "redlight",
+    "lat": 24.905577,
+    "lng": 121.17775,
+    "heading": "unknown",
+    "limit_kph": null,
+    "name": "梅獅路與文化街岔路口",
+    "city": "桃園市",
+    "enforcement_tags": [
+      "redlight",
+      "lane"
+    ],
+    "updated_at": "2026-09-18"
+  },
+  {
+    "id": "ty_speed:26",
+    "source": "ty_speed",
+    "type": "fixed",
+    "lat": 24.958342,
+    "lng": 121.18032,
+    "heading": "unknown",
+    "limit_kph": 50,
+    "name": "民族路雙連一段168號前",
+    "city": "桃園市",
+    "enforcement_tags": [
+      "speed",
+      "redlight"
+    ],
+    "updated_at": "2026-09-18"
+  },
+  {
+    "id": "ty_speed:23",
+    "source": "ty_speed",
+    "type": "fixed",
+    "lat": 25.014406,
+    "lng": 121.203674,
+    "heading": "both",
+    "limit_kph": 50,
+    "name": "民權路五段65號前",
+    "city": "桃園市",
+    "enforcement_tags": [
+      "speed",
+      "redlight"
+    ],
+    "updated_at": "2026-09-18"
+  },
+  {
+    "id": "ty_speed:7",
+    "source": "ty_speed",
+    "type": "fixed",
+    "lat": 25.006742,
+    "lng": 121.29746,
+    "heading": "unknown",
+    "limit_kph": 30,
+    "name": "溫州街69號對面",
+    "city": "桃園市",
+    "enforcement_tags": [
+      "speed",
+      "redlight"
+    ],
+    "updated_at": "2026-09-18"
+  },
+  {
+    "id": "npa_7320:25.02719,121.08957,both",
+    "source": "npa_7320",
+    "type": "fixed",
+    "lat": 25.027187,
+    "lng": 121.08957,
+    "heading": "both",
+    "limit_kph": 70,
+    "name": "濱海路(台15線)近坑尾一路口",
+    "city": "桃園市",
+    "enforcement_tags": [
+      "speed"
+    ],
+    "updated_at": "2026-09-18"
+  },
+  {
+    "id": "ty_speed:80",
+    "source": "ty_speed",
+    "type": "fixed",
+    "lat": 25.11272,
+    "lng": 121.25576,
+    "heading": "both",
+    "limit_kph": 70,
+    "name": "濱海路一段101號前",
+    "city": "桃園市",
+    "enforcement_tags": [
+      "speed",
+      "redlight"
+    ],
+    "updated_at": "2026-09-18"
+  },
+  {
+    "id": "npa_7320:25.11696,121.26347,both",
+    "source": "npa_7320",
+    "type": "fixed",
+    "lat": 25.116959,
+    "lng": 121.26347,
+    "heading": "both",
+    "limit_kph": 70,
+    "name": "濱海路一段與海湖北路",
+    "city": "桃園市",
+    "enforcement_tags": [
+      "speed"
+    ],
+    "updated_at": "2026-09-18"
+  },
+  {
+    "id": "ty_speed:102",
+    "source": "ty_speed",
+    "type": "fixed",
+    "lat": 25.02534,
+    "lng": 121.087041,
+    "heading": "both",
+    "limit_kph": 70,
+    "name": "濱海路廣興段845號前",
+    "city": "桃園市",
+    "enforcement_tags": [
+      "speed",
+      "redlight"
+    ],
+    "updated_at": "2026-09-18"
+  },
+  {
+    "id": "ty_speed:44",
+    "source": "ty_speed",
+    "type": "fixed",
+    "lat": 24.874975,
+    "lng": 121.27842,
+    "heading": "unknown",
+    "limit_kph": 60,
+    "name": "瑞安路一段(臺4線29K+650)崁津橋前",
+    "city": "桃園市",
+    "enforcement_tags": [
+      "speed",
+      "redlight"
+    ],
+    "updated_at": "2026-09-18"
+  },
+  {
+    "id": "npa_7320:24.95759,121.24889,unknown",
+    "source": "npa_7320",
+    "type": "fixed",
+    "lat": 24.957594,
+    "lng": 121.248886,
+    "heading": "unknown",
+    "limit_kph": 50,
+    "name": "環中東路606之16號前",
+    "city": "桃園市",
+    "enforcement_tags": [
+      "speed"
+    ],
+    "updated_at": "2026-09-18"
+  },
+  {
+    "id": "ty_speed:22",
+    "source": "ty_speed",
+    "type": "fixed",
+    "lat": 24.964502,
+    "lng": 121.21087,
+    "heading": "W",
+    "limit_kph": 50,
+    "name": "環西路二段185之2號前",
+    "city": "桃園市",
+    "enforcement_tags": [
+      "speed",
+      "redlight"
+    ],
+    "updated_at": "2026-09-18"
+  },
+  {
+    "id": "ty_speed:41",
+    "source": "ty_speed",
+    "type": "fixed",
+    "lat": 24.8736,
+    "lng": 121.26314,
+    "heading": "unknown",
+    "limit_kph": 60,
+    "name": "石園路327號前",
+    "city": "桃園市",
+    "enforcement_tags": [
+      "speed",
+      "redlight"
+    ],
+    "updated_at": "2026-09-18"
+  },
+  {
+    "id": "ty_speed:72",
+    "source": "ty_speed",
+    "type": "fixed",
+    "lat": 24.825977,
+    "lng": 121.18508,
+    "heading": "unknown",
+    "limit_kph": 40,
+    "name": "福源路256號對面",
+    "city": "桃園市",
+    "enforcement_tags": [
+      "speed",
+      "redlight"
+    ],
+    "updated_at": "2026-09-18"
+  },
+  {
+    "id": "npa_7320:24.99187,121.30090,unknown",
+    "source": "npa_7320",
+    "type": "fixed",
+    "lat": 24.991867,
+    "lng": 121.3009,
+    "heading": "unknown",
+    "limit_kph": 50,
+    "name": "縣府路與中山路口",
+    "city": "桃園市",
+    "enforcement_tags": [
+      "speed"
+    ],
+    "updated_at": "2026-09-18"
+  },
+  {
+    "id": "ty_speed:79",
+    "source": "ty_speed",
+    "type": "fixed",
+    "lat": 24.870478,
+    "lng": 121.204506,
+    "heading": "unknown",
+    "limit_kph": 50,
+    "name": "聖亭路236號春源鋼鐵旁",
+    "city": "桃園市",
+    "enforcement_tags": [
+      "speed",
+      "redlight"
+    ],
+    "updated_at": "2026-09-18"
+  },
+  {
+    "id": "ty_speed:40",
+    "source": "ty_speed",
+    "type": "fixed",
+    "lat": 24.938059,
+    "lng": 121.3079,
+    "heading": "unknown",
+    "limit_kph": 50,
+    "name": "興豐路1176號(往八德方向)",
+    "city": "桃園市",
+    "enforcement_tags": [
+      "speed",
+      "redlight"
+    ],
+    "updated_at": "2026-09-18"
+  },
+  {
+    "id": "ty_speed:6",
+    "source": "ty_speed",
+    "type": "fixed",
+    "lat": 25.020542,
+    "lng": 121.288216,
+    "heading": "unknown",
+    "limit_kph": 50,
+    "name": "莊敬路二段路燈桿(0716800)旁",
+    "city": "桃園市",
+    "enforcement_tags": [
+      "speed",
+      "redlight"
+    ],
+    "updated_at": "2026-09-18"
+  },
+  {
+    "id": "ty_speed:66",
+    "source": "ty_speed",
+    "type": "fixed",
+    "lat": 25.043844,
+    "lng": 121.37707,
+    "heading": "unknown",
+    "limit_kph": 50,
+    "name": "華亞三路近文化二路口",
+    "city": "桃園市",
+    "enforcement_tags": [
+      "speed",
+      "redlight"
+    ],
+    "updated_at": "2026-09-18"
+  },
+  {
+    "id": "npa_7320:25.01177,121.37562,both",
+    "source": "npa_7320",
+    "type": "section",
+    "lat": 25.01177,
+    "lng": 121.37562,
+    "heading": "both",
+    "limit_kph": 50,
+    "name": "萬壽路一段(東萬壽路309巷-萬壽路一段1275巷)",
+    "city": "桃園市",
+    "enforcement_tags": [
+      "speed"
+    ],
+    "updated_at": "2026-09-18"
+  },
+  {
+    "id": "npa_7320:25.01839,121.40713,unknown",
+    "source": "npa_7320",
+    "type": "fixed",
+    "lat": 25.018389,
+    "lng": 121.407135,
+    "heading": "unknown",
+    "limit_kph": 50,
+    "name": "萬壽路一段161號(中正路與萬壽路一段口)",
+    "city": "桃園市",
+    "enforcement_tags": [
+      "speed"
+    ],
+    "updated_at": "2026-09-18"
+  },
+  {
+    "id": "ty_speed:114",
+    "source": "ty_speed",
+    "type": "section",
+    "lat": 25.004209,
+    "lng": 121.368355,
+    "heading": "unknown",
+    "limit_kph": 50,
+    "name": "萬壽路一段18.8K至20K",
+    "city": "桃園市",
+    "enforcement_tags": [
+      "speed"
+    ],
+    "updated_at": "2026-09-18"
+  },
+  {
+    "id": "ty_speed:113",
+    "source": "ty_speed",
+    "type": "section",
+    "lat": 25.011771,
+    "lng": 121.375618,
+    "heading": "unknown",
+    "limit_kph": 50,
+    "name": "萬壽路一段18.9K至20K",
+    "city": "桃園市",
+    "enforcement_tags": [
+      "speed"
+    ],
+    "updated_at": "2026-09-18"
+  },
+  {
+    "id": "ty_speed:70",
+    "source": "ty_speed",
+    "type": "fixed",
+    "lat": 24.993011,
+    "lng": 121.32719,
+    "heading": "S",
+    "limit_kph": 50,
+    "name": "萬壽路二段1262號前",
+    "city": "桃園市",
+    "enforcement_tags": [
+      "speed",
+      "redlight"
+    ],
+    "updated_at": "2026-09-18"
+  },
+  {
+    "id": "ty_speed:71",
+    "source": "ty_speed",
+    "type": "fixed",
+    "lat": 25.001873,
+    "lng": 121.35082,
+    "heading": "unknown",
+    "limit_kph": 50,
+    "name": "萬壽路二段472號前",
+    "city": "桃園市",
+    "enforcement_tags": [
+      "speed",
+      "redlight",
+      "lane"
+    ],
+    "updated_at": "2026-09-18"
+  },
+  {
+    "id": "ty_speed:69",
+    "source": "ty_speed",
+    "type": "fixed",
+    "lat": 24.992449,
+    "lng": 121.32443,
+    "heading": "N",
+    "limit_kph": 50,
+    "name": "萬壽路二段與忠孝街口前",
+    "city": "桃園市",
+    "enforcement_tags": [
+      "speed",
+      "redlight"
+    ],
+    "updated_at": "2026-09-18"
+  },
+  {
+    "id": "ty_speed:91",
+    "source": "ty_speed",
+    "type": "fixed",
+    "lat": 25.033958,
+    "lng": 121.285991,
+    "heading": "S",
+    "limit_kph": 50,
+    "name": "蘆興南路408號旁",
+    "city": "桃園市",
+    "enforcement_tags": [
+      "speed",
+      "redlight"
+    ],
+    "updated_at": "2026-09-18"
+  },
+  {
+    "id": "npa_7320:25.08412,121.18129,unknown",
+    "source": "npa_7320",
+    "type": "fixed",
+    "lat": 25.084124,
+    "lng": 121.18129,
+    "heading": "unknown",
+    "limit_kph": 50,
+    "name": "西濱路二段與民生路口",
+    "city": "桃園市",
+    "enforcement_tags": [
+      "speed"
+    ],
+    "updated_at": "2026-09-18"
+  },
+  {
+    "id": "npa_7320:24.98789,121.02092,unknown",
+    "source": "npa_7320",
+    "type": "fixed",
+    "lat": 24.987894,
+    "lng": 121.02092,
+    "heading": "unknown",
+    "limit_kph": 50,
+    "name": "西濱路永安段與中山西路三段路口",
+    "city": "桃園市",
+    "enforcement_tags": [
+      "speed"
+    ],
+    "updated_at": "2026-09-18"
+  },
+  {
+    "id": "npa_7320:25.10547,121.21768,both",
+    "source": "npa_7320",
+    "type": "fixed",
+    "lat": 25.105474,
+    "lng": 121.21768,
+    "heading": "both",
+    "limit_kph": 50,
+    "name": "西濱路與中央北路",
+    "city": "桃園市",
+    "enforcement_tags": [
+      "speed"
+    ],
+    "updated_at": "2026-09-18"
+  },
+  {
+    "id": "ty_speed:27",
+    "source": "ty_speed",
+    "type": "fixed",
+    "lat": 24.90953,
+    "lng": 121.231298,
+    "heading": "unknown",
+    "limit_kph": 50,
+    "name": "金陵路五段96號旁",
+    "city": "桃園市",
+    "enforcement_tags": [
+      "speed",
+      "redlight"
+    ],
+    "updated_at": "2026-09-18"
+  },
+  {
+    "id": "ty_speed:31",
+    "source": "ty_speed",
+    "type": "fixed",
+    "lat": 24.91479,
+    "lng": 121.23118,
+    "heading": "unknown",
+    "limit_kph": 50,
+    "name": "金陵路四段409號前80M處",
+    "city": "桃園市",
+    "enforcement_tags": [
+      "speed",
+      "redlight"
+    ],
+    "updated_at": "2026-09-18"
+  },
+  {
+    "id": "npa_7320:24.90678,121.23086,both",
+    "source": "npa_7320",
+    "type": "fixed",
+    "lat": 24.906776,
+    "lng": 121.23086,
+    "heading": "both",
+    "limit_kph": 50,
+    "name": "金陵路與快速路口",
+    "city": "桃園市",
+    "enforcement_tags": [
+      "speed"
+    ],
+    "updated_at": "2026-09-18"
+  },
+  {
+    "id": "npa_7320:24.93422,121.26041,both",
+    "source": "npa_7320",
+    "type": "fixed",
+    "lat": 24.93422,
+    "lng": 121.26041,
+    "heading": "both",
+    "limit_kph": 50,
+    "name": "長興路與崁頂路口",
+    "city": "桃園市",
+    "enforcement_tags": [
+      "speed"
+    ],
+    "updated_at": "2026-09-18"
+  },
+  {
+    "id": "ty_speed:24",
+    "source": "ty_speed",
+    "type": "fixed",
+    "lat": 24.929602,
+    "lng": 121.2054,
+    "heading": "N",
+    "limit_kph": 50,
+    "name": "陸橋南路與平德路口",
+    "city": "桃園市",
+    "enforcement_tags": [
+      "speed",
+      "redlight"
+    ],
+    "updated_at": "2026-09-18"
+  },
+  {
+    "id": "npa_7320:25.03146,121.39822,both",
+    "source": "npa_7320",
+    "type": "section",
+    "lat": 25.031464,
+    "lng": 121.39822,
+    "heading": "both",
+    "limit_kph": 50,
+    "name": "青山路二段(青山路一段200號-青山路二段文青路)",
+    "city": "桃園市",
+    "enforcement_tags": [
+      "speed"
+    ],
+    "updated_at": "2026-09-18"
+  },
+  {
+    "id": "ty_speed:95",
+    "source": "ty_speed",
+    "type": "redlight",
+    "lat": 25.021976,
+    "lng": 121.22347,
+    "heading": "unknown",
+    "limit_kph": null,
+    "name": "高鐵北路二段與領航北路四段路口前",
+    "city": "桃園市",
+    "enforcement_tags": [
+      "redlight",
+      "lane"
+    ],
+    "updated_at": "2026-09-18"
+  },
+  {
+    "id": "npa_7320:25.01212,121.21253,both",
+    "source": "npa_7320",
+    "type": "fixed",
+    "lat": 25.01212,
+    "lng": 121.21253,
+    "heading": "both",
+    "limit_kph": 50,
+    "name": "高鐵北路與青埔路口",
+    "city": "桃園市",
+    "enforcement_tags": [
+      "speed"
+    ],
+    "updated_at": "2026-09-18"
+  },
+  {
+    "id": "npa_7320:24.94045,121.11457,both",
+    "source": "npa_7320",
+    "type": "fixed",
+    "lat": 24.940453,
+    "lng": 121.11457,
+    "heading": "both",
+    "limit_kph": 70,
+    "name": "高鐵南路八段與民有路一段口",
+    "city": "桃園市",
+    "enforcement_tags": [
+      "speed"
+    ],
+    "updated_at": "2026-09-18"
+  },
+  {
+    "id": "npa_7320:24.95548,121.14899,N",
+    "source": "npa_7320",
+    "type": "fixed",
+    "lat": 24.955482,
+    "lng": 121.148994,
+    "heading": "N",
+    "limit_kph": 50,
+    "name": "高鐵南路六段670號對面(高鐵南路六段與快速路六段)",
+    "city": "桃園市",
+    "enforcement_tags": [
+      "speed"
+    ],
+    "updated_at": "2026-09-18"
+  },
+  {
+    "id": "ty_speed:74",
+    "source": "ty_speed",
+    "type": "fixed",
+    "lat": 24.826025,
+    "lng": 121.238655,
+    "heading": "unknown",
+    "limit_kph": 60,
+    "name": "龍源路大平段290號前",
+    "city": "桃園市",
+    "enforcement_tags": [
+      "speed",
+      "redlight"
+    ],
+    "updated_at": "2026-09-18"
+  }
+]
