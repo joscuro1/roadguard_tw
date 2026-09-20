@@ -20,21 +20,17 @@ You need **Flutter 3.47+** and **Dart 3.13+**.
 ```bash
 git clone https://github.com/joscuro1/roadguard_tw.git
 cd roadguard_tw
-flutter create . --org tw.roadguard --project-name roadguard_tw --platforms=android
 flutter pub get
-flutter build apk --release
+flutter build apk --release --target-platform android-arm64
 ```
 
 APK path: `build/app/outputs/flutter-apk/app-release.apk`
 
-`flutter create .` only fills missing platform files (Gradle wrapper). It should not overwrite `lib/` or the AndroidManifest already in this project. If it rewrites the manifest, put back:
+CI builds **arm64 only** (all current phones). For a fat APK (32-bit + 64-bit):
 
-- `ACCESS_FINE_LOCATION` / `ACCESS_COARSE_LOCATION`
-- `FOREGROUND_SERVICE` + `FOREGROUND_SERVICE_LOCATION`
-- `POST_NOTIFICATIONS`
-- `SYSTEM_ALERT_WINDOW` (floating display)
-- **Do not** add `ACCESS_BACKGROUND_LOCATION`
-- Service: `com.pravera.flutter_foreground_task.service.ForegroundService` with `android:foregroundServiceType="location"` and `android:stopWithTask="true"`
+```bash
+flutter build apk --release
+```
 
 On first launch, allow **While using the app** location. Drive starts immediately.
 
