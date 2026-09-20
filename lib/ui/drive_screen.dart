@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
+import '../data/road_en.dart';
 import '../location/drive_service.dart';
 import '../location/drive_state.dart';
 import '../settings/app_settings.dart';
@@ -86,6 +87,11 @@ class _DriveScreenState extends State<DriveScreen> {
                         },
                         icon: Icon(Icons.info_outline, color: Rg.subtle),
                       ),
+                      IconButton(
+                        tooltip: 'Close app',
+                        onPressed: () => confirmShutdown(context, service),
+                        icon: Icon(Icons.power_settings_new, color: Rg.subtle),
+                      ),
                     ],
                   ),
                 ),
@@ -110,69 +116,16 @@ class _DriveScreenState extends State<DriveScreen> {
                       on: service.settings.value.floatingDisplay,
                       onTap: () async {
                         final next = !service.settings.value.floatingDisplay;
-                        if (next) {
-                          await service.applyOverlaySetting(true);
-                          await service.settings.setBackgroundMode(true);
-                          await service.settings.setFloatingDisplay(true);
-                        } else {
-                          await service.applyOverlaySetting(false);
-                          await service.settings.setFloatingDisplay(false);
-                        }
+                        await service.applyOverlaySetting(next);
                       },
                     ),
                   ],
                 ),
                 Padding(
-                  padding: const EdgeInsets.fromLTRB(24, 8, 24, 0),
-                  child: Text(
-                    _caption(d),
-                    textAlign: TextAlign.center,
-                    style: GoogleFonts.notoSansTc(fontSize: 12, height: 1.35, color: Rg.subtle),
-                  ),
+                  padding: const EdgeInsets.fromLTRB(24, 8, 24, 20),
+                  child: _LocationCaption(d: d),
                 ),
                 const Spacer(),
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(24, 8, 24, 20),
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-                    decoration: BoxDecoration(
-                      color: Rg.elevated,
-                      borderRadius: BorderRadius.circular(16),
-                      border: Border.all(color: Rg.line),
-                    ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text.rich(
-                          TextSpan(
-                            text: '${d.speedKmh} ',
-                            children: [
-                              TextSpan(
-                                text: 'km/h',
-                                style: GoogleFonts.rajdhani(
-                                  fontSize: 11,
-                                  fontWeight: FontWeight.w600,
-                                  color: Rg.muted,
-                                  letterSpacing: 1,
-                                ),
-                              ),
-                            ],
-                          ),
-                          style: GoogleFonts.rajdhani(fontSize: 18, fontWeight: FontWeight.w700),
-                        ),
-                        const SizedBox(height: 4),
-                        Text(
-                          d.distanceM != null
-                              ? '${d.camera?.road ?? 'Camera'} · ${d.distanceM} m'
-                              : 'Watching official poles',
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: GoogleFonts.notoSansTc(fontSize: 12, color: Rg.subtle),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
               ],
             ),
           ),
@@ -180,13 +133,41 @@ class _DriveScreenState extends State<DriveScreen> {
       },
     );
   }
+}
 
-  String _caption(DriveState d) {
-    if (d.camera != null && d.distanceM != null) {
-      final extra = d.lowConfidence ? ' · heading unknown' : '';
-      return '${d.camera!.road ?? 'Camera'}$extra';
+class _LocationCaption extends StatelessWidget {
+  const _LocationCaption({required this.d});
+  final DriveState d;
+
+  @override
+  Widget build(BuildContext context) {
+    if (d.camera == null || d.distanceM == null) {
+      return Text(
+        'No camera ahead',
+        textAlign: TextAlign.center,
+        style: GoogleFonts.notoSansTc(fontSize: 12, height: 1.35, color: Rg.muted),
+      );
     }
-    return 'No camera ahead';
+    final road = d.camera!.road ?? 'Camera';
+    final extra = d.lowConfidence ? ' · heading unknown' : '';
+    final en = roadToEn(d.camera!.road);
+    return Column(
+      children: [
+        Text(
+          '$road$extra',
+          textAlign: TextAlign.center,
+          style: GoogleFonts.notoSansTc(fontSize: 12, height: 1.35, color: Rg.subtle),
+        ),
+        if (en != null) ...[
+          const SizedBox(height: 2),
+          Text(
+            en,
+            textAlign: TextAlign.center,
+            style: GoogleFonts.notoSansTc(fontSize: 11, height: 1.35, color: Rg.muted),
+          ),
+        ],
+      ],
+    );
   }
 }
 

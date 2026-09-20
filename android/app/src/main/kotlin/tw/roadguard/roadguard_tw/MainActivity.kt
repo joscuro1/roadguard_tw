@@ -4,21 +4,27 @@ import android.app.PictureInPictureParams
 import android.content.Intent
 import android.net.Uri
 import android.os.Build
+import android.os.Process
 import android.provider.Settings
 import android.util.Rational
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
+import kotlin.system.exitProcess
 
 class MainActivity : FlutterActivity() {
     private lateinit var hud: SpeedHud
+    private lateinit var overlayChannel: MethodChannel
     private var floating = false
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
-        hud = SpeedHud(applicationContext)
-        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "tw.roadguard/overlay")
-            .setMethodCallHandler { call, result ->
+        hud = SpeedHud.of(applicationContext)
+        overlayChannel = MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "tw.roadguard/overlay")
+        hud.onEvent = { event ->
+            overlayChannel.invokeMethod(event, null)
+        }
+        overlayChannel.setMethodCallHandler { call, result ->
                 when (call.method) {
                     "canDraw" -> result.success(
                         if (Build.VERSION.SDK_INT >= 23) Settings.canDrawOverlays(this) else true
@@ -63,6 +69,18 @@ class MainActivity : FlutterActivity() {
                         hud.update(speed, limit, dist, over)
                         result.success(null)
                     }
+                    "forceClose" -> {
+                        floating = false
+                        hud.hide()
+                        if (Build.VERSION.SDK_INT >= 21) {
+                            finishAndRemoveTask()
+                        } else {
+                            finishAffinity()
+                        }
+                        result.success(null)
+                        Process.killProcess(Process.myPid())
+                        exitProcess(0)
+                    }
                     else -> result.notImplemented()
                 }
             }
@@ -85,7 +103,7 @@ class MainActivity : FlutterActivity() {
     }
 
     override fun onDestroy() {
-        if (::hud.isInitialized) hud.hide()
+        if (!isChangingConfigurations && !floating && ::hud.isInitialized) hud.hide()
         super.onDestroy()
     }
 }
