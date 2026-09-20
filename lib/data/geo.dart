@@ -4,8 +4,8 @@ const _earthM = 6371000.0;
 const stationaryKmh = 5.0;
 const stillHoldMs = 2200;
 const stillDisplaceM = 12.0;
-const stillResumeM = 8.0;
-const stillResumeKmh = 8.0;
+const stillResumeM = 14.0;
+const stillResumeKmh = 12.0;
 const stillReanchorM = 30.0;
 const gpsStallMs = 3000;
 
@@ -46,15 +46,19 @@ double stabilizeSpeed(
 }) {
   if (speedKmh.isNaN || speedKmh <= 0) return 0;
   if (speedKmh < stationaryKmh) return 0;
+  // Overlay / background GPS often has Doppler only — no displacement.
+  // Idle motorcycle vibration reads 6–15 km/h while the bike is parked.
+  if (movedM == null && speedKmh < 12) return 0;
   if (movedM != null &&
       accuracyM != null &&
       movedM < (accuracyM * 0.5 < 2 ? 2 : accuracyM * 0.5) &&
       speedKmh < 12) {
     return 0;
   }
-  if (movedM != null && dtSec != null && dtSec > 0.3) {
+  if (movedM != null && dtSec != null && dtSec > 0.25) {
     final implied = (movedM / dtSec) * 3.6;
-    if (implied < stationaryKmh && speedKmh < 18) return 0;
+    if (implied < stationaryKmh && speedKmh < 20) return 0;
+    if (implied < 8 && speedKmh < 16 && implied < speedKmh * 0.45) return 0;
   }
   return speedKmh;
 }

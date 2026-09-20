@@ -24,21 +24,23 @@ class LocationTaskHandler extends TaskHandler {
     });
   }
 
-  void _emit(Position pos) {
+  void _emit(Position pos, {bool stale = false}) {
     FlutterForegroundTask.sendDataToMain({
       'lat': pos.latitude,
       'lng': pos.longitude,
-      'speed': pos.speed,
+      'speed': stale ? 0 : pos.speed,
       'heading': pos.heading,
       'accuracy': pos.accuracy,
       'ts': pos.timestamp.millisecondsSinceEpoch,
+      'stale': stale,
     });
-    final raw = pos.speed.isNaN || pos.speed < 0 ? 0.0 : pos.speed * 3.6;
+    final raw = stale || pos.speed.isNaN || pos.speed < 0 ? 0.0 : pos.speed * 3.6;
     _still.next(
       pos.latitude,
       pos.longitude,
       stabilizeSpeed(raw, accuracyM: pos.accuracy),
       pos.timestamp.millisecondsSinceEpoch,
+      stale: stale,
     );
   }
 
@@ -49,9 +51,10 @@ class LocationTaskHandler extends TaskHandler {
     final age = timestamp.difference(pos.timestamp).inMilliseconds;
     if (age >= gpsStallMs) {
       _still.holdAt(pos.latitude, pos.longitude, timestamp.millisecondsSinceEpoch);
-      return;
+      _emit(pos, stale: true);
     }
-    _emit(pos);
+    // Do not re-broadcast the last Doppler speed — that makes an idling
+    // motorcycle look like it is rolling while the overlay is on.
   }
 
   @override
