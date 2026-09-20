@@ -36,11 +36,15 @@ class DriveService {
   StreamSubscription<Position>? _gpsSub;
   AlertMemory _memory = AlertMemory();
   Position? _lastPos;
+  double? _lastLat;
+  double? _lastLng;
+  int _lastFixTs = 0;
   double? _lastMovingHeading;
   int _lastSpokenAt = 0;
   DateTime _lastApplied = DateTime.now();
   Timer? _stallTimer;
   final StillnessTracker _still = StillnessTracker();
+  int _overlayShown = 0;
 
   Future<void> start() async {
     if (running && state.phase == DrivePhase.live) return;
@@ -62,7 +66,11 @@ class DriveService {
     running = true;
     _memory = AlertMemory();
     _lastPos = null;
+    _lastLat = null;
+    _lastLng = null;
+    _lastFixTs = 0;
     _lastMovingHeading = null;
+    _overlayShown = 0;
     _lastApplied = DateTime.now();
     _still.reset();
     await _startForeground();
@@ -191,6 +199,11 @@ class DriveService {
       if (heading == null && d > _minMoveHeadingM) {
         heading = bearingDeg(_lastPos!.latitude, _lastPos!.longitude, pos.latitude, pos.longitude);
       }
+    } else if (_lastLat != null && _lastLng != null) {
+      movedM = haversineM(_lastLat!, _lastLng!, pos.latitude, pos.longitude);
+      if (_lastFixTs > 0) {
+        dtSec = (pos.timestamp.millisecondsSinceEpoch - _lastFixTs) / 1000.0;
+      }
     }
 
     speedKmh = stabilizeSpeed(speedKmh, accuracyM: pos.accuracy, movedM: movedM, dtSec: dtSec);
@@ -208,6 +221,9 @@ class DriveService {
     }
 
     _lastPos = pos;
+    _lastLat = pos.latitude;
+    _lastLng = pos.longitude;
+    _lastFixTs = pos.timestamp.millisecondsSinceEpoch;
     _lastApplied = DateTime.now();
     if (state.phase != DrivePhase.live) state.setPhase(DrivePhase.live, clearError: true);
 
@@ -295,11 +311,23 @@ class DriveService {
     if (!Platform.isAndroid) return;
     if (!settings.value.floatingDisplay) return;
     OverlayBridge.update(
-      speed: view.speedKmh,
+      speed: _overlaySpeed(view.speedKmh),
       limit: view.limitKph,
       dist: view.distanceM,
       over: view.overLimit,
     );
+  }
+
+  /// Keep the HUD at 0 until the bike is clearly rolling. Idle GPS Doppler
+  /// otherwise flickers 4–14 km/h in the overlay.
+  int _overlaySpeed(int speed) {
+    if (speed <= 2) {
+      _overlayShown = 0;
+      return 0;
+    }
+    if (_overlayShown == 0 && speed < 10) return 0;
+    _overlayShown = speed;
+    return speed;
   }
 
   Future<void> applyOverlaySetting(bool on) async {
@@ -352,6 +380,7 @@ class DriveService {
     _stallTimer?.cancel();
     _stallTimer = null;
     _still.reset();
+    _overlayShown = 0;
     await _stopGps();
     await voice.silence();
     await _syncWakeLock(0);
@@ -368,20 +397,41 @@ class DriveService {
     final lat = (data['lat'] as num?)?.toDouble();
     final lng = (data['lng'] as num?)?.toDouble();
     if (lat == null || lng == null) return;
+    final stale = data['stale'] == true;
+    final ts = (data['ts'] as num?)?.toInt() ?? DateTime.now().millisecondsSinceEpoch;
+    // Flutter GPS is still live in the UI isolate — ignore the duplicate
+    // overlay-service fix so Doppler noise is not applied twice.
+    if (!stale && DateTime.now().difference(_lastApplied).inMilliseconds < 280) {
+      return;
+    }
+    if (!stale && _lastFixTs > 0 && ts + 200 < _lastFixTs) return;
+
     final speedMps = (data['speed'] as num?)?.toDouble() ?? 0;
     final headingRaw = (data['heading'] as num?)?.toDouble();
     final acc = (data['accuracy'] as num?)?.toDouble();
-    final ts = (data['ts'] as num?)?.toInt() ?? DateTime.now().millisecondsSinceEpoch;
     if (state.phase != DrivePhase.live) state.setPhase(DrivePhase.live, clearError: true);
-    var speedKmh = speedMps.isNaN || speedMps < 0 ? 0.0 : speedMps * 3.6;
-    speedKmh = stabilizeSpeed(speedKmh, accuracyM: acc);
-    speedKmh = _still.next(lat, lng, speedKmh, ts);
+
+    double? movedM;
+    double? dtSec;
+    if (_lastLat != null && _lastLng != null) {
+      movedM = haversineM(_lastLat!, _lastLng!, lat, lng);
+      if (_lastFixTs > 0 && ts > _lastFixTs) {
+        dtSec = (ts - _lastFixTs) / 1000.0;
+      }
+    }
+
+    var speedKmh = stale || speedMps.isNaN || speedMps < 0 ? 0.0 : speedMps * 3.6;
+    speedKmh = stabilizeSpeed(speedKmh, accuracyM: acc, movedM: movedM, dtSec: dtSec);
+    speedKmh = _still.next(lat, lng, speedKmh, ts, stale: stale);
     double? heading = headingRaw == null || headingRaw.isNaN ? null : headingRaw;
     if (speedKmh == 0) {
       heading = _lastMovingHeading;
     } else if (heading != null) {
       _lastMovingHeading = heading;
     }
+    _lastLat = lat;
+    _lastLng = lng;
+    _lastFixTs = ts;
     _lastApplied = DateTime.now();
     applyFix(GpsFix(
       lat: lat,

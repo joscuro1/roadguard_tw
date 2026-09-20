@@ -48,6 +48,9 @@ void main() {
     expect(stabilizeSpeed(3.4), 0);
     expect(stabilizeSpeed(88, accuracyM: 8, movedM: 10, dtSec: 0.4), 88);
     expect(stabilizeSpeed(12, accuracyM: 6, movedM: 0.4, dtSec: 0.4), 0);
+    expect(stabilizeSpeed(11), 0);
+    expect(stabilizeSpeed(14, accuracyM: 12, movedM: 0.6, dtSec: 0.5), 0);
+    expect(stabilizeSpeed(40), 40);
   });
 
   test('stillness zeros after a few seconds of traffic-light wander', () {
@@ -62,6 +65,9 @@ void main() {
       last = t.next(_north(lat, jitter), lng, 11.0 + (i % 3), t0 + i * 400);
     }
     expect(last, 0);
+    expect(t.isHeld, isTrue);
+    // Idle motorcycle Doppler + a few metres of GPS wander must stay parked.
+    expect(t.next(_north(lat, 6), lng, 11, t0 + 4000), 0);
     expect(t.isHeld, isTrue);
   });
 
