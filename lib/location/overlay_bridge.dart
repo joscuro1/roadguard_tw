@@ -86,4 +86,18 @@ class OverlayBridge {
     await setFloating(false);
     await hide();
   }
+
+  static Future<void> forceClose() async {
+    try {
+      await setFloating(false);
+      await hide();
+      await _ch.invokeMethod('forceClose');
+    } catch (_) {}
+  }
+
+  static void bind({required void Function() onDismissed}) {
+    _ch.setMethodCallHandler((call) async {
+      if (call.method == 'overlayDismissed') onDismissed();
+    });
+  }
 }
