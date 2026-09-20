@@ -168,7 +168,7 @@ class SettingsScreen extends StatelessWidget {
                               const Text('Floating display'),
                               const SizedBox(height: 2),
                               Text(
-                                'Hides the main screen. Drag the bubble, tap × to dismiss it. Tap the bubble to restore.',
+                                'Hides the main screen. Drag the bubble. Tap it or × to restore and hide the bubble.',
                                 style: TextStyle(fontSize: 12, color: Rg.muted),
                               ),
                             ],
@@ -176,16 +176,7 @@ class SettingsScreen extends StatelessWidget {
                         ),
                         Switch.adaptive(
                           value: s.value.floatingDisplay,
-                          onChanged: (v) async {
-                            if (v) {
-                              await service.applyOverlaySetting(true);
-                              await s.setBackgroundMode(true);
-                              await s.setFloatingDisplay(true);
-                            } else {
-                              await service.applyOverlaySetting(false);
-                              await s.setFloatingDisplay(false);
-                            }
-                          },
+                          onChanged: (v) => service.applyOverlaySetting(v),
                         ),
                       ],
                     ),
@@ -219,6 +210,23 @@ class SettingsScreen extends StatelessWidget {
                 child: Text(
                   'On some phones, battery savers pause location after a few minutes under Google Maps. Set RoadGuard TW to Unrestricted if alerts drop off.',
                   style: TextStyle(fontSize: 13, height: 1.45, color: Rg.subtle),
+                ),
+              ),
+              _Section(
+                title: 'Close app',
+                hint: 'Fully quit. Stops GPS, the floating bubble, and background detection.',
+                child: SizedBox(
+                  width: double.infinity,
+                  child: OutlinedButton.icon(
+                    onPressed: () => confirmShutdown(context, service),
+                    icon: Icon(Icons.power_settings_new, size: 18, color: Rg.alert),
+                    label: Text('Force close', style: TextStyle(color: Rg.alert)),
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: Rg.alert,
+                      side: BorderSide(color: Rg.alert.withValues(alpha: 0.45)),
+                      padding: const EdgeInsets.symmetric(vertical: 12),
+                    ),
+                  ),
                 ),
               ),
             ],
@@ -368,4 +376,29 @@ class _Segmented extends StatelessWidget {
       ),
     );
   }
+}
+
+Future<void> confirmShutdown(BuildContext context, DriveService service) async {
+  final ok = await showDialog<bool>(
+    context: context,
+    builder: (ctx) => AlertDialog(
+      backgroundColor: Rg.elevated,
+      title: Text('Close RoadGuard TW?', style: GoogleFonts.rajdhani(fontWeight: FontWeight.w700)),
+      content: Text(
+        'Stops GPS, voice alerts, and the floating bubble. Fully quits the app.',
+        style: GoogleFonts.notoSansTc(fontSize: 14, height: 1.4, color: Rg.subtle),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(ctx, false),
+          child: Text('Cancel', style: TextStyle(color: Rg.muted)),
+        ),
+        TextButton(
+          onPressed: () => Navigator.pop(ctx, true),
+          child: Text('Close app', style: TextStyle(color: Rg.alert)),
+        ),
+      ],
+    ),
+  );
+  if (ok == true) await service.shutdown();
 }

@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_foreground_task/flutter_foreground_task.dart';
 import 'package:geolocator/geolocator.dart';
@@ -24,7 +25,9 @@ class DriveService {
     required this.repository,
     required this.settings,
     required this.startCallback,
-  });
+  }) {
+    OverlayBridge.bind(onDismissed: _onOverlayDismissed);
+  }
 
   final DriveState state;
   final CameraRepository repository;
@@ -331,9 +334,14 @@ class DriveService {
   }
 
   Future<void> applyOverlaySetting(bool on) async {
-    if (!Platform.isAndroid) return;
-    await OverlayBridge.setFloating(on);
+    if (!Platform.isAndroid) {
+      await settings.setFloatingDisplay(on);
+      return;
+    }
     if (on) {
+      await settings.setFloatingDisplay(true);
+      await settings.setBackgroundMode(true);
+      await OverlayBridge.setFloating(true);
       await OverlayBridge.enable();
       _syncOverlay(AlertViewState(
         speedKmh: state.speedKmh,
@@ -347,8 +355,21 @@ class DriveService {
         pulseOver: false,
       ));
     } else {
+      await settings.setFloatingDisplay(false);
       await OverlayBridge.disable();
     }
+  }
+
+  void _onOverlayDismissed() {
+    if (!settings.value.floatingDisplay) return;
+    settings.setFloatingDisplay(false);
+  }
+
+  Future<void> shutdown() async {
+    await settings.setFloatingDisplay(false);
+    await stop();
+    await OverlayBridge.forceClose();
+    await SystemNavigator.pop();
   }
 
   Future<void> onLifecycle(AppLifecycleState lifecycle) async {

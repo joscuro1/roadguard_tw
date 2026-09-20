@@ -80,7 +80,7 @@ const _names = <String, String>{
   '南湖': 'Nanhu',
   '南安': "Nan'an",
   '大覺': 'Dajue',
-  '枎坪': 'Fangping',
+  '枋坪': 'Fangping',
   '名松': 'Mingsong',
   '敦福': 'Dunfu',
   '克明宮': 'Keming Temple',
@@ -113,7 +113,7 @@ String? roadToEn(String? zh) {
   s = s.replaceAllMapped(RegExp(r'(\d+)\s*線'), (m) => 'Hwy ${m[1]} ');
   s = s.replaceAll('快速道路', 'Expressway ');
   s = s.replaceAll('交流道', ' IC ');
-  s = s.replaceAll('匭道', ' ramp ');
+  s = s.replaceAll('匝道', ' ramp ');
   s = s.replaceAll('高架', 'elevated ');
   s = s.replaceAll('北向', ' NB ');
   s = s.replaceAll('南向', ' SB ');
