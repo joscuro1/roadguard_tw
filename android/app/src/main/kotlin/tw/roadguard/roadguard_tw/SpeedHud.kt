@@ -10,18 +10,17 @@ import android.os.Build
 import android.util.TypedValue
 import android.view.Gravity
 import android.view.MotionEvent
-import android.view.View
 import android.view.WindowManager
 import android.widget.LinearLayout
 import android.widget.TextView
 
-class SpeedHud(private val app: Context) {
+class SpeedHud private constructor(private val app: Context) {
     private val wm = app.getSystemService(Context.WINDOW_SERVICE) as WindowManager
     private var view: LinearLayout? = null
     private var speedView: TextView? = null
     private var limitView: TextView? = null
     private var distView: TextView? = null
-    private var params: WindowManager.LayoutParams? = null
+    var onEvent: ((String) -> Unit)? = null
 
     fun isShowing(): Boolean = view != null
 
@@ -140,9 +139,7 @@ class SpeedHud(private val app: Context) {
                     if (kotlin.math.abs(e.rawX.toInt() - startX) < 12 &&
                         kotlin.math.abs(e.rawY.toInt() - startY) < 12
                     ) {
-                        val launch = app.packageManager.getLaunchIntentForPackage(app.packageName)
-                        launch?.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_REORDER_TO_FRONT)
-                        if (launch != null) app.startActivity(launch)
+                        restoreApp()
                     }
                     true
                 }
@@ -150,7 +147,7 @@ class SpeedHud(private val app: Context) {
             }
         }
 
-        close.setOnClickListener { hide() }
+        close.setOnClickListener { dismiss() }
 
         try {
             wm.addView(card, lp)
@@ -158,7 +155,6 @@ class SpeedHud(private val app: Context) {
             speedView = speed
             limitView = limit
             distView = dist
-            params = lp
         } catch (_: Exception) {
             view = null
         }
@@ -174,7 +170,19 @@ class SpeedHud(private val app: Context) {
         speedView = null
         limitView = null
         distView = null
-        params = null
+    }
+
+    fun dismiss() {
+        hide()
+        onEvent?.invoke("overlayDismissed")
+    }
+
+    private fun restoreApp() {
+        hide()
+        onEvent?.invoke("overlayDismissed")
+        val launch = app.packageManager.getLaunchIntentForPackage(app.packageName)
+        launch?.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_REORDER_TO_FRONT)
+        if (launch != null) app.startActivity(launch)
     }
 
     fun update(speed: Int, limit: Int?, dist: Int?, over: Boolean) {
@@ -188,5 +196,16 @@ class SpeedHud(private val app: Context) {
         speedView?.setTextColor(color)
         limitView?.text = "LIMIT  ${limit?.toString() ?: "—"}"
         distView?.text = "DIST  ${dist?.let { "$it m" } ?: "—"}"
+    }
+
+    companion object {
+        @Volatile
+        private var instance: SpeedHud? = null
+
+        fun of(ctx: Context): SpeedHud {
+            return instance ?: synchronized(this) {
+                instance ?: SpeedHud(ctx.applicationContext).also { instance = it }
+            }
+        }
     }
 }
