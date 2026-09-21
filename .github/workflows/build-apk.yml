@@ -40,9 +40,14 @@ jobs:
       - run: flutter pub get
       - name: Build arm64 release APK
         run: flutter build apk --release --target-platform android-arm64
+      - name: Name the APK with version
+        run: |
+          VER=$(grep '^version:' pubspec.yaml | awk '{print $2}' | cut -d+ -f1)
+          cp build/app/outputs/flutter-apk/app-release.apk "build/app/outputs/flutter-apk/RoadguardTW-${VER}.apk"
+          ls -lh build/app/outputs/flutter-apk/
       - uses: actions/upload-artifact@v4
         with:
-          name: RoadguardTW-apk
-          path: build/app/outputs/flutter-apk/app-release.apk
+          name: RoadguardTW-1.2.1
+          path: build/app/outputs/flutter-apk/RoadguardTW-*.apk
           if-no-files-found: error
           compression-level: 0
