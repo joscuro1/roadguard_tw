@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:permission_handler/permission_handler.dart';
 
 import '../location/drive_service.dart';
 import '../settings/app_settings.dart';
@@ -23,7 +24,7 @@ class SettingsScreen extends StatelessWidget {
               icon: Icon(Icons.chevron_left, size: 28, color: Rg.subtle),
               onPressed: () => Navigator.pop(context),
             ),
-            title: Text('Settings  1.3.1', style: GoogleFonts.rajdhani(fontWeight: FontWeight.w700)),
+            title: Text('Settings  1.3.2', style: GoogleFonts.rajdhani(fontWeight: FontWeight.w700)),
           ),
           body: ListView(
             padding: const EdgeInsets.fromLTRB(20, 8, 20, 40),
@@ -125,6 +126,13 @@ class SettingsScreen extends StatelessWidget {
                 ],
               ),
               const SizedBox(height: 20),
+              const _Label('Battery'),
+              const _Group(
+                children: [
+                  _BatteryRow(),
+                ],
+              ),
+              const SizedBox(height: 20),
               _Group(
                 children: [
                   Padding(
@@ -144,14 +152,6 @@ class SettingsScreen extends StatelessWidget {
                     ),
                   ),
                 ],
-              ),
-              Padding(
-                padding: const EdgeInsets.only(top: 16),
-                child: Text(
-                  'If alerts stop under Maps, set RoadguardTW battery to Unrestricted.',
-                  textAlign: TextAlign.center,
-                  style: TextStyle(fontSize: 11, height: 1.4, color: Rg.muted),
-                ),
               ),
             ],
           ),
@@ -193,6 +193,81 @@ class _Group extends StatelessWidget {
         border: Border.all(color: Rg.line),
       ),
       child: Column(children: items),
+    );
+  }
+}
+
+class _BatteryRow extends StatefulWidget {
+  const _BatteryRow();
+
+  @override
+  State<_BatteryRow> createState() => _BatteryRowState();
+}
+
+class _BatteryRowState extends State<_BatteryRow> with WidgetsBindingObserver {
+  bool unrestricted = false;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    _refresh();
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) _refresh();
+  }
+
+  Future<void> _refresh() async {
+    final on = await Permission.ignoreBatteryOptimizations.isGranted;
+    if (mounted) setState(() => unrestricted = on);
+  }
+
+  Future<void> _open() async {
+    if (!unrestricted) {
+      await Permission.ignoreBatteryOptimizations.request();
+      await _refresh();
+    }
+    if (!unrestricted) await openAppSettings();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return InkWell(
+      onTap: _open,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(16, 12, 12, 12),
+        child: Row(
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Text('Unrestricted battery', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
+                  const SizedBox(height: 2),
+                  Text(
+                    unrestricted
+                        ? 'On. GPS can keep running under Maps.'
+                        : 'Tap to allow. Stops Maps from pausing GPS.',
+                    style: TextStyle(fontSize: 12, height: 1.3, color: Rg.subtle),
+                  ),
+                ],
+              ),
+            ),
+            Text(
+              unrestricted ? 'On' : 'Fix',
+              style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: unrestricted ? Rg.ok : Rg.cyan),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }
