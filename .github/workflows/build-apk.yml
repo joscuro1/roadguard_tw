@@ -17,6 +17,9 @@ concurrency:
   group: apk-${{ github.ref }}
   cancel-in-progress: true
 
+permissions:
+  contents: write
+
 jobs:
   apk:
     runs-on: ubuntu-latest
@@ -40,14 +43,28 @@ jobs:
       - run: flutter pub get
       - name: Build arm64 release APK
         run: flutter build apk --release --target-platform android-arm64
-      - name: Name the APK with version
+      - name: Name the APK
         run: |
           VER=$(grep '^version:' pubspec.yaml | awk '{print $2}' | cut -d+ -f1)
+          echo "VER=$VER" >> "$GITHUB_ENV"
+          cp build/app/outputs/flutter-apk/app-release.apk "build/app/outputs/flutter-apk/RoadguardTW.apk"
           cp build/app/outputs/flutter-apk/app-release.apk "build/app/outputs/flutter-apk/RoadguardTW-${VER}.apk"
           ls -lh build/app/outputs/flutter-apk/
       - uses: actions/upload-artifact@v4
         with:
-          name: RoadguardTW-1.2.1
-          path: build/app/outputs/flutter-apk/RoadguardTW-*.apk
+          name: RoadguardTW-${{ env.VER }}
+          path: build/app/outputs/flutter-apk/RoadguardTW.apk
           if-no-files-found: error
           compression-level: 0
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v${{ env.VER }}
+          name: RoadguardTW ${{ env.VER }}
+          make_latest: true
+          files: build/app/outputs/flutter-apk/RoadguardTW.apk
+          body: |
+            Grouped Settings (Alerts + Display) and compact About.
+            Uninstall the old RoadguardTW first, then install this APK.
+            Unsigned — allow Install unknown apps.
+            Arm64 only (~18 MB).
