@@ -10,6 +10,7 @@ const stillReanchorM = 30.0;
 const gpsStallMs = 3000;
 const courseMinM = 10.0;
 const _pathTeleportKmh = 40.0;
+const gpsJumpKmh = 150.0;
 
 double haversineM(double lat1, double lng1, double lat2, double lng2) {
   final p1 = lat1 * math.pi / 180;
@@ -40,7 +41,7 @@ double smallestAngle(double a, double b) {
 double lerp(double a, double b, double t) => a + (b - a) * t;
 
 /// Drop GPS jitter so a phone on a nightstand does not read 1–4 km/h.
-/// When a 10 m path speed exists, use that over noisy Doppler (offline GPS-only).
+/// A 10 m path speed beats a single bad Doppler sample (4 km/h while riding 46).
 double stabilizeSpeed(
   double speedKmh, {
   double? accuracyM,
@@ -48,7 +49,14 @@ double stabilizeSpeed(
   double? dtSec,
   double? pathKmh,
 }) {
-  if (speedKmh.isNaN || speedKmh <= 0) return 0;
+  if (speedKmh.isNaN || speedKmh < 0) speedKmh = 0;
+  if (pathKmh != null && pathKmh >= 12 && pathKmh <= 180) {
+    if (speedKmh >= 12 && (speedKmh - pathKmh).abs() > _pathTeleportKmh) {
+      return speedKmh;
+    }
+    return pathKmh;
+  }
+  if (speedKmh <= 0) return 0;
   if (speedKmh < stationaryKmh) return 0;
   // Overlay / background GPS often has Doppler only — no displacement.
   // Idle motorcycle vibration reads 6–15 km/h while the bike is parked.
@@ -63,12 +71,6 @@ double stabilizeSpeed(
     final implied = (movedM / dtSec) * 3.6;
     if (implied < stationaryKmh && speedKmh < 20) return 0;
     if (implied < 8 && speedKmh < 16 && implied < speedKmh * 0.45) return 0;
-  }
-  if (pathKmh != null && pathKmh >= 12 && pathKmh <= 180) {
-    if (speedKmh >= 12 && (speedKmh - pathKmh).abs() > _pathTeleportKmh) {
-      return speedKmh;
-    }
-    return pathKmh;
   }
   return speedKmh;
 }
@@ -111,7 +113,7 @@ class CourseTracker {
     impliedKmh = null;
   }
 
-  double? next(double lat, double lng, [int? ts]) {
+  double? next(double lat, double lng, [int? ts, double? accuracyM]) {
     if (_lat == null || _lng == null) {
       _lat = lat;
       _lng = lng;
@@ -120,24 +122,52 @@ class CourseTracker {
     }
     final d = haversineM(_lat!, _lng!, lat, lng);
     final dt = (_t != null && ts != null) ? (ts - _t!) / 1000.0 : null;
+    final need = accuracyM != null && accuracyM > courseMinM ? accuracyM : courseMinM;
     if (dt != null && dt >= 4) {
-      impliedKmh = d >= 8 ? (d / dt) * 3.6 : 0;
+      impliedKmh = d >= need ? (d / dt) * 3.6 : 0;
       _lat = lat;
       _lng = lng;
       _t = ts;
       return heading;
     }
-    if (d >= courseMinM) {
-      heading = bearingDeg(_lat!, _lng!, lat, lng);
-      if (dt != null && dt >= 0.25) {
+    if (d >= need) {
+      if (dt != null && dt >= 0.2) {
         final v = (d / dt) * 3.6;
+        if (v > 160) {
+          _lat = lat;
+          _lng = lng;
+          if (ts != null) _t = ts;
+          return heading;
+        }
         if (v <= 180) impliedKmh = v;
       }
+      heading = bearingDeg(_lat!, _lng!, lat, lng);
       _lat = lat;
       _lng = lng;
       if (ts != null) _t = ts;
     }
     return heading;
+  }
+}
+
+/// Hide the gauge until 5 GPS samples agree, so open-app Doppler does not flash 4 / 46 / 8.
+class SpeedLock {
+  final List<double> _q = [];
+
+  void reset() => _q.clear();
+
+  double next(double speedKmh, {required bool hasPath}) {
+    if (hasPath) {
+      _q.clear();
+      return speedKmh;
+    }
+    _q.add(speedKmh);
+    while (_q.length > 5) {
+      _q.removeAt(0);
+    }
+    if (_q.length < 5) return 0;
+    final s = [..._q]..sort();
+    return s[2];
   }
 }
 

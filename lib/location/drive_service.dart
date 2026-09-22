@@ -47,7 +47,9 @@ class DriveService {
   final StillnessTracker _still = StillnessTracker();
   final SpeedSmoother _smooth = SpeedSmoother();
   final CourseTracker _course = CourseTracker();
+  final SpeedLock _lock = SpeedLock();
   int _overlayShown = 0;
+  int _jumpRejects = 0;
 
   Future<void> start() async {
     if (running && state.phase == DrivePhase.live) return;
@@ -74,10 +76,12 @@ class DriveService {
     _lastFixTs = 0;
     _lastMovingHeading = null;
     _overlayShown = 0;
+    _jumpRejects = 0;
     _lastApplied = DateTime.now();
     _still.reset();
     _smooth.reset();
     _course.reset();
+    _lock.reset();
     await _startForeground();
     await _startGps();
     _armStallWatch();
@@ -185,6 +189,19 @@ class DriveService {
   void _onPosition(Position pos, {bool stale = false}) {
     if (!running) return;
 
+    if (stale) {
+      if (state.phase != DrivePhase.live) state.setPhase(DrivePhase.live, clearError: true);
+      applyFix(GpsFix(
+        lat: pos.latitude,
+        lng: pos.longitude,
+        speedKmh: 0,
+        heading: null,
+        accuracyM: pos.accuracy,
+        timestamp: pos.timestamp.millisecondsSinceEpoch,
+      ));
+      return;
+    }
+
     var rawKmh = 0.0;
     if (!pos.speed.isNaN && pos.speed >= 0) {
       rawKmh = pos.speed * 3.6;
@@ -206,6 +223,7 @@ class DriveService {
       accuracyM: pos.accuracy,
       stale: stale,
     );
+    if (refined.skip) return;
 
     _lastPos = pos;
     _lastLat = pos.latitude;
@@ -224,7 +242,7 @@ class DriveService {
     ));
   }
 
-  ({double speedKmh, double? heading}) _refine({
+  ({double speedKmh, double? heading, bool skip}) _refine({
     required double lat,
     required double lng,
     required double rawKmh,
@@ -241,7 +259,16 @@ class DriveService {
       }
     }
 
-    _course.next(lat, lng, ts);
+    if (movedM != null && dtSec != null && dtSec >= 0.2 && dtSec < 4 && (movedM / dtSec) * 3.6 > gpsJumpKmh) {
+      _jumpRejects++;
+      if (_jumpRejects < 3) {
+        return (speedKmh: 0, heading: _lastMovingHeading, skip: true);
+      }
+    } else {
+      _jumpRejects = 0;
+    }
+
+    _course.next(lat, lng, ts, accuracyM);
 
     var speedKmh = stabilizeSpeed(
       rawKmh,
@@ -250,7 +277,13 @@ class DriveService {
       dtSec: dtSec,
       pathKmh: _course.impliedKmh,
     );
-    speedKmh = _still.next(lat, lng, speedKmh, ts, stale: stale);
+    final cruising = speedKmh >= 20 || (_course.impliedKmh ?? 0) >= 20;
+    if (cruising) {
+      if (_still.isHeld) _still.reset();
+    } else {
+      speedKmh = _still.next(lat, lng, speedKmh, ts, stale: stale);
+    }
+    speedKmh = _lock.next(speedKmh, hasPath: (_course.impliedKmh ?? 0) >= 12);
     double? heading;
     if (speedKmh == 0) {
       _smooth.reset();
@@ -260,7 +293,7 @@ class DriveService {
       heading = _course.heading ?? _lastMovingHeading;
       if (heading != null) _lastMovingHeading = heading;
     }
-    return (speedKmh: speedKmh, heading: heading);
+    return (speedKmh: speedKmh, heading: heading, skip: false);
   }
 
   void applyFix(GpsFix fix) {
@@ -426,7 +459,9 @@ class DriveService {
     _still.reset();
     _smooth.reset();
     _course.reset();
+    _lock.reset();
     _overlayShown = 0;
+    _jumpRejects = 0;
     await _stopGps();
     await voice.silence();
     await _syncWakeLock(0);
@@ -445,6 +480,18 @@ class DriveService {
     if (lat == null || lng == null) return;
     final stale = data['stale'] == true;
     final ts = (data['ts'] as num?)?.toInt() ?? DateTime.now().millisecondsSinceEpoch;
+    if (stale) {
+      if (state.phase != DrivePhase.live) state.setPhase(DrivePhase.live, clearError: true);
+      applyFix(GpsFix(
+        lat: lat,
+        lng: lng,
+        speedKmh: 0,
+        heading: null,
+        accuracyM: (data['accuracy'] as num?)?.toDouble(),
+        timestamp: ts,
+      ));
+      return;
+    }
     // Flutter GPS is still live in the UI isolate — ignore the duplicate
     // overlay-service fix so Doppler noise is not applied twice.
     if (!stale && DateTime.now().difference(_lastApplied).inMilliseconds < 280) {
@@ -471,6 +518,7 @@ class DriveService {
       accuracyM: acc,
       stale: stale,
     );
+    if (refined.skip) return;
     _lastLat = lat;
     _lastLng = lng;
     _lastFixTs = ts;

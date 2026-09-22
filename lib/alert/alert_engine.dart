@@ -75,7 +75,7 @@ bool _headingMatches(double deviceHeading, Camera cam, bool myDirectionOnly) {
 }
 
 bool _isAhead(double? deviceHeading, double toCamera) {
-  if (deviceHeading == null) return true;
+  if (deviceHeading == null) return false;
   return smallestAngle(deviceHeading, toCamera) <= aheadDeg;
 }
 

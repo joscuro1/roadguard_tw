@@ -99,6 +99,12 @@ void main() {
     expect(stabilizeSpeed(45, accuracyM: 8, movedM: 80, dtSec: 0.5, pathKmh: 160), 45);
   });
 
+  test('path speed wins over a 4 km/h Doppler drop', () {
+    expect(stabilizeSpeed(4, accuracyM: 12, movedM: 2, dtSec: 0.4, pathKmh: 46), 46);
+    expect(stabilizeSpeed(0, pathKmh: 46), 46);
+    expect(stabilizeSpeed(8, accuracyM: 15, movedM: 1, dtSec: 0.4, pathKmh: 45), 45);
+  });
+
   test('course heading and implied speed after 12 m north', () {
     final c = CourseTracker();
     const lat = 24.8;
@@ -113,12 +119,74 @@ void main() {
     expect(c.impliedKmh!, lessThan(50));
   });
 
+  test('course ignores a 40 m GPS teleport', () {
+    final c = CourseTracker();
+    const lat = 24.8;
+    const lng = 121.0;
+    c.next(lat, lng, 0);
+    final h = c.next(_north(lat, 12), lng, 1000);
+    final implied = c.impliedKmh;
+    expect(h, isNotNull);
+    final after = c.next(_north(lat, 52), lng, 1300);
+    expect(after, h);
+    expect(c.impliedKmh, implied);
+  });
+
+  test('course waits for accuracy-sized travel before heading', () {
+    final c = CourseTracker();
+    const lat = 24.8;
+    const lng = 121.0;
+    c.next(lat, lng, 0, 25);
+    expect(c.next(_north(lat, 12), lng, 1000, 25), isNull);
+    expect(c.impliedKmh, isNull);
+    expect(c.next(_north(lat, 28), lng, 2000, 25), isNotNull);
+  });
+
+  test('speed lock hides the first flashes then takes the median', () {
+    final lock = SpeedLock();
+    expect(lock.next(46, hasPath: false), 0);
+    expect(lock.next(8, hasPath: false), 0);
+    expect(lock.next(4, hasPath: false), 0);
+    expect(lock.next(46, hasPath: false), 0);
+    expect(lock.next(46, hasPath: false), 46);
+    expect(lock.next(88, hasPath: true), 88);
+  });
+
   test('speed smoother damps a 34 to 54 jump', () {
     final s = SpeedSmoother();
     s.next(34, 0.4);
     final v = s.next(54, 0.4);
     expect(v, greaterThan(34));
     expect(v, lessThan(50));
+  });
+
+  test('no heading means no camera ahead', () {
+    const cam = Camera(
+      id: 'test',
+      lat: 24.805037,
+      lng: 120.95555,
+      heading: 225,
+      bidir: false,
+      limitKph: 50,
+      road: '經國路二段',
+      city: '新竹市',
+      source: CameraSource.npa7320,
+      updatedAt: '2026-08-29',
+    );
+    final result = evaluateAlert(
+      fix: const GpsFix(
+        lat: 24.80755,
+        lng: 120.95785,
+        speedKmh: 58,
+        heading: null,
+        accuracyM: 8,
+        timestamp: 70000,
+      ),
+      nearby: [cam],
+      settings: const AppSettings(),
+      memory: AlertMemory(),
+    );
+    expect(result.view.camera, isNull);
   });
 
   test('my direction only ignores opposite bidir poles', () {
