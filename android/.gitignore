@@ -3,6 +3,10 @@
 /local.properties
 GeneratedPluginRegistrant.java
 .cxx/
+# Ignore other signing material. The sideload upload key is committed
+# so GitHub APKs keep the same cert and install as updates.
 key.properties
 **/*.keystore
 **/*.jks
+!key.properties
+!upload-keystore.jks

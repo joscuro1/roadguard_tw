@@ -64,7 +64,6 @@ jobs:
           make_latest: true
           files: build/app/outputs/flutter-apk/RoadguardTW.apk
           body: |
-            Grouped Settings (Alerts + Display) and compact About.
-            Uninstall the old RoadguardTW first, then install this APK.
-            Unsigned — allow Install unknown apps.
+            Tap the APK to update — same app, version goes up. No uninstall.
+            Sideload signed. Allow Install unknown apps.
             Arm64 only (~18 MB).
