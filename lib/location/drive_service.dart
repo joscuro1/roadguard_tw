@@ -17,8 +17,6 @@ import '../settings/app_settings.dart';
 import 'drive_state.dart';
 import 'overlay_bridge.dart';
 
-const _minMoveHeadingM = 4.0;
-
 class DriveService {
   DriveService({
     required this.state,
@@ -47,6 +45,8 @@ class DriveService {
   DateTime _lastApplied = DateTime.now();
   Timer? _stallTimer;
   final StillnessTracker _still = StillnessTracker();
+  final SpeedSmoother _smooth = SpeedSmoother();
+  final CourseTracker _course = CourseTracker();
   int _overlayShown = 0;
 
   Future<void> start() async {
@@ -76,6 +76,8 @@ class DriveService {
     _overlayShown = 0;
     _lastApplied = DateTime.now();
     _still.reset();
+    _smooth.reset();
+    _course.reset();
     await _startForeground();
     await _startGps();
     _armStallWatch();
@@ -183,45 +185,27 @@ class DriveService {
   void _onPosition(Position pos, {bool stale = false}) {
     if (!running) return;
 
-    var speedKmh = 0.0;
-    double? heading = pos.heading.isNaN ? null : pos.heading;
-    double? movedM;
-    double? dtSec;
-
+    var rawKmh = 0.0;
     if (!pos.speed.isNaN && pos.speed >= 0) {
-      speedKmh = pos.speed * 3.6;
+      rawKmh = pos.speed * 3.6;
     }
 
     if (_lastPos != null) {
-      dtSec = pos.timestamp.difference(_lastPos!.timestamp).inMilliseconds / 1000.0;
+      final dtSec = pos.timestamp.difference(_lastPos!.timestamp).inMilliseconds / 1000.0;
       final d = haversineM(_lastPos!.latitude, _lastPos!.longitude, pos.latitude, pos.longitude);
-      movedM = d;
       if ((pos.speed.isNaN || pos.speed < 0) && dtSec > 0.4) {
-        speedKmh = (d / dtSec) * 3.6;
-      }
-      if (heading == null && d > _minMoveHeadingM) {
-        heading = bearingDeg(_lastPos!.latitude, _lastPos!.longitude, pos.latitude, pos.longitude);
-      }
-    } else if (_lastLat != null && _lastLng != null) {
-      movedM = haversineM(_lastLat!, _lastLng!, pos.latitude, pos.longitude);
-      if (_lastFixTs > 0) {
-        dtSec = (pos.timestamp.millisecondsSinceEpoch - _lastFixTs) / 1000.0;
+        rawKmh = (d / dtSec) * 3.6;
       }
     }
 
-    speedKmh = stabilizeSpeed(speedKmh, accuracyM: pos.accuracy, movedM: movedM, dtSec: dtSec);
-    speedKmh = _still.next(
-      pos.latitude,
-      pos.longitude,
-      speedKmh,
-      pos.timestamp.millisecondsSinceEpoch,
+    final refined = _refine(
+      lat: pos.latitude,
+      lng: pos.longitude,
+      rawKmh: rawKmh,
+      ts: pos.timestamp.millisecondsSinceEpoch,
+      accuracyM: pos.accuracy,
       stale: stale,
     );
-    if (speedKmh == 0) {
-      heading = _lastMovingHeading;
-    } else if (heading != null) {
-      _lastMovingHeading = heading;
-    }
 
     _lastPos = pos;
     _lastLat = pos.latitude;
@@ -233,11 +217,50 @@ class DriveService {
     applyFix(GpsFix(
       lat: pos.latitude,
       lng: pos.longitude,
-      speedKmh: speedKmh,
-      heading: heading,
+      speedKmh: refined.speedKmh,
+      heading: refined.heading,
       accuracyM: pos.accuracy,
       timestamp: pos.timestamp.millisecondsSinceEpoch,
     ));
+  }
+
+  ({double speedKmh, double? heading}) _refine({
+    required double lat,
+    required double lng,
+    required double rawKmh,
+    required int ts,
+    double? accuracyM,
+    bool stale = false,
+  }) {
+    double? movedM;
+    double? dtSec;
+    if (_lastLat != null && _lastLng != null) {
+      movedM = haversineM(_lastLat!, _lastLng!, lat, lng);
+      if (_lastFixTs > 0 && ts > _lastFixTs) {
+        dtSec = (ts - _lastFixTs) / 1000.0;
+      }
+    }
+
+    _course.next(lat, lng, ts);
+
+    var speedKmh = stabilizeSpeed(
+      rawKmh,
+      accuracyM: accuracyM,
+      movedM: movedM,
+      dtSec: dtSec,
+      pathKmh: _course.impliedKmh,
+    );
+    speedKmh = _still.next(lat, lng, speedKmh, ts, stale: stale);
+    double? heading;
+    if (speedKmh == 0) {
+      _smooth.reset();
+      heading = _lastMovingHeading;
+    } else {
+      speedKmh = _smooth.next(speedKmh, dtSec ?? 0.4);
+      heading = _course.heading ?? _lastMovingHeading;
+      if (heading != null) _lastMovingHeading = heading;
+    }
+    return (speedKmh: speedKmh, heading: heading);
   }
 
   void applyFix(GpsFix fix) {
@@ -401,6 +424,8 @@ class DriveService {
     _stallTimer?.cancel();
     _stallTimer = null;
     _still.reset();
+    _smooth.reset();
+    _course.reset();
     _overlayShown = 0;
     await _stopGps();
     await voice.silence();
@@ -428,28 +453,24 @@ class DriveService {
     if (!stale && _lastFixTs > 0 && ts + 200 < _lastFixTs) return;
 
     final speedMps = (data['speed'] as num?)?.toDouble() ?? 0;
-    final headingRaw = (data['heading'] as num?)?.toDouble();
     final acc = (data['accuracy'] as num?)?.toDouble();
     if (state.phase != DrivePhase.live) state.setPhase(DrivePhase.live, clearError: true);
 
-    double? movedM;
-    double? dtSec;
-    if (_lastLat != null && _lastLng != null) {
-      movedM = haversineM(_lastLat!, _lastLng!, lat, lng);
-      if (_lastFixTs > 0 && ts > _lastFixTs) {
-        dtSec = (ts - _lastFixTs) / 1000.0;
+    var rawKmh = stale || speedMps.isNaN || speedMps < 0 ? 0.0 : speedMps * 3.6;
+    if (!stale && (speedMps.isNaN || speedMps < 0) && _lastLat != null && _lastLng != null && _lastFixTs > 0 && ts > _lastFixTs) {
+      final dt = (ts - _lastFixTs) / 1000.0;
+      if (dt > 0.4) {
+        rawKmh = (haversineM(_lastLat!, _lastLng!, lat, lng) / dt) * 3.6;
       }
     }
-
-    var speedKmh = stale || speedMps.isNaN || speedMps < 0 ? 0.0 : speedMps * 3.6;
-    speedKmh = stabilizeSpeed(speedKmh, accuracyM: acc, movedM: movedM, dtSec: dtSec);
-    speedKmh = _still.next(lat, lng, speedKmh, ts, stale: stale);
-    double? heading = headingRaw == null || headingRaw.isNaN ? null : headingRaw;
-    if (speedKmh == 0) {
-      heading = _lastMovingHeading;
-    } else if (heading != null) {
-      _lastMovingHeading = heading;
-    }
+    final refined = _refine(
+      lat: lat,
+      lng: lng,
+      rawKmh: rawKmh,
+      ts: ts,
+      accuracyM: acc,
+      stale: stale,
+    );
     _lastLat = lat;
     _lastLng = lng;
     _lastFixTs = ts;
@@ -457,8 +478,8 @@ class DriveService {
     applyFix(GpsFix(
       lat: lat,
       lng: lng,
-      speedKmh: speedKmh,
-      heading: heading,
+      speedKmh: refined.speedKmh,
+      heading: refined.heading,
       accuracyM: acc,
       timestamp: ts,
     ));

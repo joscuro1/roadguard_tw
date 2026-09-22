@@ -123,12 +123,11 @@ AlertResult evaluateAlert({
     if (dist > radius) continue;
     final toCam = bearingDeg(fix.lat, fix.lng, cam.lat, cam.lng);
     if (!_isAhead(fix.heading, toCam)) continue;
-    final lowHeading = cam.heading == null || fix.heading == null;
     if (fix.heading != null && !_headingMatches(fix.heading!, cam, settings.myDirectionOnly)) continue;
     if (bestCam == null || dist < bestDist) {
       bestCam = cam;
       bestDist = dist;
-      bestLow = lowHeading;
+      bestLow = fix.heading == null;
     }
   }
 

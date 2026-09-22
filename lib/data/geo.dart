@@ -8,6 +8,8 @@ const stillResumeM = 14.0;
 const stillResumeKmh = 12.0;
 const stillReanchorM = 30.0;
 const gpsStallMs = 3000;
+const courseMinM = 10.0;
+const _pathTeleportKmh = 40.0;
 
 double haversineM(double lat1, double lng1, double lat2, double lng2) {
   final p1 = lat1 * math.pi / 180;
@@ -38,11 +40,13 @@ double smallestAngle(double a, double b) {
 double lerp(double a, double b, double t) => a + (b - a) * t;
 
 /// Drop GPS jitter so a phone on a nightstand does not read 1–4 km/h.
+/// When a 10 m path speed exists, use that over noisy Doppler (offline GPS-only).
 double stabilizeSpeed(
   double speedKmh, {
   double? accuracyM,
   double? movedM,
   double? dtSec,
+  double? pathKmh,
 }) {
   if (speedKmh.isNaN || speedKmh <= 0) return 0;
   if (speedKmh < stationaryKmh) return 0;
@@ -55,12 +59,86 @@ double stabilizeSpeed(
       speedKmh < 12) {
     return 0;
   }
-  if (movedM != null && dtSec != null && dtSec > 0.25) {
+  if (movedM != null && dtSec != null && dtSec > 0.25 && dtSec < 3) {
     final implied = (movedM / dtSec) * 3.6;
     if (implied < stationaryKmh && speedKmh < 20) return 0;
     if (implied < 8 && speedKmh < 16 && implied < speedKmh * 0.45) return 0;
   }
+  if (pathKmh != null && pathKmh >= 12 && pathKmh <= 180) {
+    if (speedKmh >= 12 && (speedKmh - pathKmh).abs() > _pathTeleportKmh) {
+      return speedKmh;
+    }
+    return pathKmh;
+  }
   return speedKmh;
+}
+
+/// Exponential average so Doppler does not jump 15 km/h every fix.
+class SpeedSmoother {
+  double _v = 0;
+
+  void reset() => _v = 0;
+
+  double next(double rawKmh, double dtSec) {
+    if (rawKmh <= 0) {
+      _v = 0;
+      return 0;
+    }
+    if (_v <= 0) {
+      _v = rawKmh;
+      return _v;
+    }
+    final dt = dtSec <= 0.15 ? 0.15 : (dtSec > 1.2 ? 1.2 : dtSec);
+    final a = 1 - math.exp(-dt / 0.75);
+    _v += (rawKmh - _v) * a;
+    return _v;
+  }
+}
+
+/// Heading + path speed from 10 m of travel. GPS bearing is often 0/empty without network assist.
+class CourseTracker {
+  double? _lat;
+  double? _lng;
+  int? _t;
+  double? heading;
+  double? impliedKmh;
+
+  void reset() {
+    _lat = null;
+    _lng = null;
+    _t = null;
+    heading = null;
+    impliedKmh = null;
+  }
+
+  double? next(double lat, double lng, [int? ts]) {
+    if (_lat == null || _lng == null) {
+      _lat = lat;
+      _lng = lng;
+      _t = ts;
+      return heading;
+    }
+    final d = haversineM(_lat!, _lng!, lat, lng);
+    final dt = (_t != null && ts != null) ? (ts - _t!) / 1000.0 : null;
+    if (dt != null && dt >= 4) {
+      impliedKmh = d >= 8 ? (d / dt) * 3.6 : 0;
+      _lat = lat;
+      _lng = lng;
+      _t = ts;
+      return heading;
+    }
+    if (d >= courseMinM) {
+      heading = bearingDeg(_lat!, _lng!, lat, lng);
+      if (dt != null && dt >= 0.25) {
+        final v = (d / dt) * 3.6;
+        if (v <= 180) impliedKmh = v;
+      }
+      _lat = lat;
+      _lng = lng;
+      if (ts != null) _t = ts;
+    }
+    return heading;
+  }
 }
 
 /// Forces speed to 0 after a few seconds of no real displacement (traffic light).

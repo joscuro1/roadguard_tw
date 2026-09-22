@@ -90,6 +90,37 @@ void main() {
     expect(t.isHeld, isTrue);
   });
 
+  test('path speed wins over noisy Doppler', () {
+    expect(stabilizeSpeed(54, accuracyM: 8, movedM: 12, dtSec: 1, pathKmh: 43), 43);
+    expect(stabilizeSpeed(34, accuracyM: 8, movedM: 12, dtSec: 1, pathKmh: 43), 43);
+  });
+
+  test('Doppler kept on a GPS teleport', () {
+    expect(stabilizeSpeed(45, accuracyM: 8, movedM: 80, dtSec: 0.5, pathKmh: 160), 45);
+  });
+
+  test('course heading and implied speed after 12 m north', () {
+    final c = CourseTracker();
+    const lat = 24.8;
+    const lng = 121.0;
+    expect(c.next(lat, lng, 0), isNull);
+    expect(c.next(_north(lat, 5), lng, 400), isNull);
+    final h = c.next(_north(lat, 12), lng, 1000);
+    expect(h, isNotNull);
+    expect(h!, lessThan(8));
+    expect(c.impliedKmh, isNotNull);
+    expect(c.impliedKmh!, greaterThan(38));
+    expect(c.impliedKmh!, lessThan(50));
+  });
+
+  test('speed smoother damps a 34 to 54 jump', () {
+    final s = SpeedSmoother();
+    s.next(34, 0.4);
+    final v = s.next(54, 0.4);
+    expect(v, greaterThan(34));
+    expect(v, lessThan(50));
+  });
+
   test('my direction only ignores opposite bidir poles', () {
     const cam = Camera(
       id: 'opp',
