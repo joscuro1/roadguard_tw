@@ -9,7 +9,6 @@ const stillResumeKmh = 12.0;
 const stillReanchorM = 30.0;
 const gpsStallMs = 3000;
 const courseMinM = 10.0;
-const _pathTeleportKmh = 40.0;
 const gpsJumpKmh = 150.0;
 
 double haversineM(double lat1, double lng1, double lat2, double lng2) {
@@ -51,10 +50,15 @@ double stabilizeSpeed(
 }) {
   if (speedKmh.isNaN || speedKmh < 0) speedKmh = 0;
   if (pathKmh != null && pathKmh >= 12 && pathKmh <= 180) {
-    if (speedKmh >= 12 && (speedKmh - pathKmh).abs() > _pathTeleportKmh) {
-      return speedKmh;
+    if (speedKmh >= 12 && speedKmh <= 140 && pathKmh > 140) return speedKmh;
+    if (speedKmh >= 12 && pathKmh <= 140) {
+      final hi = math.max(speedKmh, pathKmh);
+      final lo = math.min(speedKmh, pathKmh);
+      // 57 → 10 while still rolling is a bad fix, not braking. Keep the higher one.
+      if (hi - lo > 18 && lo < hi * 0.55) return hi;
     }
-    return pathKmh;
+    if (pathKmh <= 140) return pathKmh;
+    return speedKmh >= 12 ? speedKmh : pathKmh;
   }
   if (speedKmh <= 0) return 0;
   if (speedKmh < stationaryKmh) return 0;
@@ -82,16 +86,20 @@ class SpeedSmoother {
   void reset() => _v = 0;
 
   double next(double rawKmh, double dtSec) {
+    final dt = dtSec <= 0.15 ? 0.15 : (dtSec > 1.2 ? 1.2 : dtSec);
+    final a = 1 - math.exp(-dt / 1.6);
     if (rawKmh <= 0) {
-      _v = 0;
-      return 0;
+      if (_v <= 1) {
+        _v = 0;
+        return 0;
+      }
+      _v += (0 - _v) * a;
+      return _v;
     }
     if (_v <= 0) {
       _v = rawKmh;
       return _v;
     }
-    final dt = dtSec <= 0.15 ? 0.15 : (dtSec > 1.2 ? 1.2 : dtSec);
-    final a = 1 - math.exp(-dt / 0.75);
     _v += (rawKmh - _v) * a;
     return _v;
   }
@@ -104,6 +112,7 @@ class CourseTracker {
   int? _t;
   double? heading;
   double? impliedKmh;
+  double? _pendingKmh;
 
   void reset() {
     _lat = null;
@@ -111,6 +120,23 @@ class CourseTracker {
     _t = null;
     heading = null;
     impliedKmh = null;
+    _pendingKmh = null;
+  }
+
+  void _acceptImplied(double v) {
+    if (v > 180) return;
+    final prev = impliedKmh;
+    if (prev != null && (v - prev).abs() > 22) {
+      if (_pendingKmh != null && (v - _pendingKmh!).abs() <= 12) {
+        impliedKmh = v;
+        _pendingKmh = null;
+      } else {
+        _pendingKmh = v;
+      }
+      return;
+    }
+    impliedKmh = v;
+    _pendingKmh = null;
   }
 
   double? next(double lat, double lng, [int? ts, double? accuracyM]) {
@@ -139,7 +165,7 @@ class CourseTracker {
           if (ts != null) _t = ts;
           return heading;
         }
-        if (v <= 180) impliedKmh = v;
+        if (v <= 180) _acceptImplied(v);
       }
       heading = bearingDeg(_lat!, _lng!, lat, lng);
       _lat = lat;

@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math' as math;
 import 'dart:ui' as ui;
 
@@ -202,24 +203,7 @@ class _SpeedGaugeState extends State<SpeedGauge> with SingleTickerProviderStateM
               const SizedBox(width: 40),
               Expanded(
                 child: Center(
-                  child: StreamBuilder<DateTime>(
-                    stream: Stream.periodic(const Duration(seconds: 1), (_) => DateTime.now()),
-                    initialData: DateTime.now(),
-                    builder: (context, snap) {
-                      final t = snap.data ?? DateTime.now();
-                      final h = t.hour.toString().padLeft(2, '0');
-                      final m = t.minute.toString().padLeft(2, '0');
-                      return Text(
-                        '$h:$m',
-                        style: GoogleFonts.rajdhani(
-                          fontSize: 28,
-                          fontWeight: FontWeight.w600,
-                          letterSpacing: 3,
-                          color: Rg.text,
-                        ),
-                      );
-                    },
-                  ),
+                  child: const _RideClock(),
                 ),
               ),
               SizedBox(
@@ -385,5 +369,46 @@ class _GaugePainter extends CustomPainter {
   @override
   bool shouldRepaint(covariant _GaugePainter old) {
     return old.speed != speed || old.limit != limit || old.camNear != camNear || old.color != color;
+  }
+}
+
+class _RideClock extends StatefulWidget {
+  const _RideClock();
+
+  @override
+  State<_RideClock> createState() => _RideClockState();
+}
+
+class _RideClockState extends State<_RideClock> {
+  Timer? _timer;
+
+  @override
+  void initState() {
+    super.initState();
+    _timer = Timer.periodic(const Duration(seconds: 1), (_) {
+      if (mounted) setState(() {});
+    });
+  }
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final t = DateTime.now();
+    final h = t.hour.toString().padLeft(2, '0');
+    final m = t.minute.toString().padLeft(2, '0');
+    return Text(
+      '$h:$m',
+      style: GoogleFonts.rajdhani(
+        fontSize: 28,
+        fontWeight: FontWeight.w600,
+        letterSpacing: 3,
+        color: Rg.text,
+      ),
+    );
   }
 }

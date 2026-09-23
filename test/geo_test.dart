@@ -101,6 +101,8 @@ void main() {
 
   test('path speed wins over a 4 km/h Doppler drop', () {
     expect(stabilizeSpeed(4, accuracyM: 12, movedM: 2, dtSec: 0.4, pathKmh: 46), 46);
+    expect(stabilizeSpeed(10, pathKmh: 52), 52);
+    expect(stabilizeSpeed(57, pathKmh: 11), 57);
     expect(stabilizeSpeed(0, pathKmh: 46), 46);
     expect(stabilizeSpeed(8, accuracyM: 15, movedM: 1, dtSec: 0.4, pathKmh: 45), 45);
   });
@@ -132,6 +134,18 @@ void main() {
     expect(c.impliedKmh, implied);
   });
 
+  test('course ignores a one-window speed crash', () {
+    final c = CourseTracker();
+    const lat = 24.8;
+    const lng = 121.0;
+    c.next(lat, lng, 0);
+    c.next(_north(lat, 12), lng, 1000);
+    final held = c.impliedKmh!;
+    c.next(_north(lat, 24), lng, 4500);
+    expect(c.impliedKmh, held);
+    c.next(_north(lat, 36), lng, 5500);
+    expect((c.impliedKmh! - held).abs(), lessThan(8));
+  });
   test('course waits for accuracy-sized travel before heading', () {
     final c = CourseTracker();
     const lat = 24.8;

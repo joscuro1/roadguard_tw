@@ -284,12 +284,11 @@ class DriveService {
       speedKmh = _still.next(lat, lng, speedKmh, ts, stale: stale);
     }
     speedKmh = _lock.next(speedKmh, hasPath: (_course.impliedKmh ?? 0) >= 12);
+    speedKmh = _smooth.next(speedKmh, dtSec ?? 0.4);
     double? heading;
-    if (speedKmh == 0) {
-      _smooth.reset();
+    if (speedKmh < 1) {
       heading = _lastMovingHeading;
     } else {
-      speedKmh = _smooth.next(speedKmh, dtSec ?? 0.4);
       heading = _course.heading ?? _lastMovingHeading;
       if (heading != null) _lastMovingHeading = heading;
     }
