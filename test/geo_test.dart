@@ -164,6 +164,7 @@ void main() {
     expect(lock.next(46, hasPath: false), 0);
     expect(lock.next(46, hasPath: false), 46);
     expect(lock.next(88, hasPath: true), 88);
+    expect(lock.next(52, hasPath: false), 52);
   });
 
   test('speed smoother damps a 34 to 54 jump', () {
@@ -172,6 +173,15 @@ void main() {
     final v = s.next(54, 0.4);
     expect(v, greaterThan(34));
     expect(v, lessThan(50));
+  });
+
+  test('smoother barely moves on one zero, then follows a real stop', () {
+    final s = SpeedSmoother();
+    s.next(50, 0.4);
+    expect(s.next(0, 0.4), greaterThan(45));
+    final second = s.next(0, 0.4);
+    expect(second, lessThan(40));
+    expect(second, greaterThan(20));
   });
 
   test('no heading means no camera ahead', () {

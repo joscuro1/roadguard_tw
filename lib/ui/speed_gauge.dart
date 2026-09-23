@@ -14,7 +14,6 @@ const _minorStep = 10.0;
 const _sweep = 155.0;
 const _tauUp = 0.16;
 const _tauDown = 0.11;
-const _tauZero = 0.08;
 
 double _angleForSpeed(double speed) {
   final pct = (speed / _maxSpeed).clamp(0.0, 1.0);
@@ -82,7 +81,7 @@ class _SpeedGaugeState extends State<SpeedGauge> with SingleTickerProviderStateM
         : ((elapsed - _lastElapsed).inMicroseconds / 1e6).clamp(0.0, 0.05);
     _lastElapsed = elapsed;
     final target = widget.speedKmh.toDouble();
-    final tau = target <= 0.4 ? _tauZero : (target < _display ? _tauDown : _tauUp);
+    final tau = target < _display ? _tauDown : _tauUp;
     final k = 1 - math.exp(-dt / tau);
     var next = _display + (target - _display) * k;
     if ((next - target).abs() < 0.04) next = target;

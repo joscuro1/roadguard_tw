@@ -7,7 +7,7 @@ const stillDisplaceM = 12.0;
 const stillResumeM = 14.0;
 const stillResumeKmh = 12.0;
 const stillReanchorM = 30.0;
-const gpsStallMs = 3000;
+const gpsStallMs = 8000;
 const courseMinM = 10.0;
 const gpsJumpKmh = 150.0;
 
@@ -79,28 +79,34 @@ double stabilizeSpeed(
   return speedKmh;
 }
 
-/// Exponential average so Doppler does not jump 15 km/h every fix.
+/// Follows speed without jumping. One GPS 0 while rolling barely moves the
+/// needle. A real brake or stop, which keeps coming, still catches up.
 class SpeedSmoother {
   double _v = 0;
+  int _crash = 0;
 
-  void reset() => _v = 0;
+  void reset() {
+    _v = 0;
+    _crash = 0;
+  }
 
   double next(double rawKmh, double dtSec) {
+    if (rawKmh.isNaN || rawKmh < 0) rawKmh = 0;
     final dt = dtSec <= 0.15 ? 0.15 : (dtSec > 1.2 ? 1.2 : dtSec);
-    final a = 1 - math.exp(-dt / 1.6);
-    if (rawKmh <= 0) {
-      if (_v <= 1) {
-        _v = 0;
-        return 0;
-      }
-      _v += (0 - _v) * a;
-      return _v;
-    }
     if (_v <= 0) {
       _v = rawKmh;
+      _crash = 0;
       return _v;
     }
-    _v += (rawKmh - _v) * a;
+    final crash = _v >= 15 && rawKmh <= _v * 0.45 && _v - rawKmh > 18;
+    _crash = crash ? _crash + 1 : 0;
+    // First bad sample is almost ignored. A second one is a real change.
+    final perSec = crash && _crash == 1 ? 10.0 : 32.0;
+    final step = perSec * dt;
+    var next = rawKmh;
+    if (next < _v - step) next = _v - step;
+    if (next > _v + step) next = _v + step;
+    _v = next < 1 ? 0 : next;
     return _v;
   }
 }
@@ -150,7 +156,8 @@ class CourseTracker {
     final dt = (_t != null && ts != null) ? (ts - _t!) / 1000.0 : null;
     final need = accuracyM != null && accuracyM > courseMinM ? accuracyM : courseMinM;
     if (dt != null && dt >= 4) {
-      impliedKmh = d >= need ? (d / dt) * 3.6 : 0;
+      final v = d >= need ? (d / dt) * 3.6 : 0.0;
+      if (v <= 160) _acceptImplied(v);
       _lat = lat;
       _lng = lng;
       _t = ts;
@@ -179,11 +186,16 @@ class CourseTracker {
 /// Hide the gauge until 5 GPS samples agree, so open-app Doppler does not flash 4 / 46 / 8.
 class SpeedLock {
   final List<double> _q = [];
+  bool _live = false;
 
-  void reset() => _q.clear();
+  void reset() {
+    _q.clear();
+    _live = false;
+  }
 
   double next(double speedKmh, {required bool hasPath}) {
-    if (hasPath) {
+    if (hasPath) _live = true;
+    if (_live) {
       _q.clear();
       return speedKmh;
     }
@@ -193,6 +205,7 @@ class SpeedLock {
     }
     if (_q.length < 5) return 0;
     final s = [..._q]..sort();
+    _live = true;
     return s[2];
   }
 }
