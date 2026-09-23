@@ -69,6 +69,15 @@ class MainActivity : FlutterActivity() {
                         hud.update(speed, limit, dist, over)
                         result.success(null)
                     }
+                    "share" -> {
+                        val text = call.arguments as? String ?: ""
+                        val send = Intent(Intent.ACTION_SEND).apply {
+                            type = "text/plain"
+                            putExtra(Intent.EXTRA_TEXT, text)
+                        }
+                        startActivity(Intent.createChooser(send, "分享"))
+                        result.success(null)
+                    }
                     "forceClose" -> {
                         floating = false
                         hud.hide()

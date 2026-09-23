@@ -52,6 +52,12 @@ class OverlayBridge {
     } catch (_) {}
   }
 
+  static Future<void> shareText(String text) async {
+    try {
+      await _ch.invokeMethod('share', text);
+    } catch (_) {}
+  }
+
   static Future<void> update({
     required int speed,
     int? limit,

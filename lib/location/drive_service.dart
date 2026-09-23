@@ -12,6 +12,7 @@ import '../alert/alert_engine.dart';
 import '../alert/voice_alerts.dart';
 import '../data/camera_repository.dart';
 import '../data/geo.dart';
+import '../data/pass_log.dart';
 import '../models/camera.dart';
 import '../settings/app_settings.dart';
 import 'drive_state.dart';
@@ -32,6 +33,8 @@ class DriveService {
   final SettingsStore settings;
   final void Function() startCallback;
   final VoiceAlerts voice = VoiceAlerts();
+  final PassLog passes = PassLog();
+  final String rideId = DateTime.now().millisecondsSinceEpoch.toString();
 
   bool running = false;
   StreamSubscription<Position>? _gpsSub;
@@ -55,6 +58,7 @@ class DriveService {
     if (running && state.phase == DrivePhase.live) return;
     await repository.ensureLoaded();
     await settings.hydrate();
+    await passes.load();
     await voice.warm();
     state.setCameraCount(repository.size);
     state.setPhase(DrivePhase.starting, error: 'Getting location…');
@@ -323,6 +327,20 @@ class DriveService {
       if (now - _lastSpokenAt > 1500) {
         _lastSpokenAt = now;
         voice.speak(result.voice!.text, settings.value.voiceVolume);
+        final cam = view.camera;
+        if (cam != null) {
+          final calls = result.voice!.kind == 'reminder' ? 2 : 1;
+          unawaited(passes.note(
+            rideId: rideId,
+            cameraId: cam.id,
+            name: (cam.road == null || cam.road!.isEmpty) ? '測速點' : cam.road!,
+            typeLabel: passTypeLabel(cam),
+            limitKph: cam.limitKph,
+            aheadM: view.distanceM ?? 0,
+            calls: calls,
+            atMs: now,
+          ));
+        }
       }
     }
 
