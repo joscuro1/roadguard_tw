@@ -53,6 +53,7 @@ class DriveService {
   final SpeedLock _lock = SpeedLock();
   int _overlayShown = 0;
   int _jumpRejects = 0;
+  double _idleFor = 0;
 
   Future<void> start() async {
     if (running && state.phase == DrivePhase.live) return;
@@ -273,6 +274,15 @@ class DriveService {
     }
 
     _course.next(lat, lng, ts, accuracyM);
+
+    final stepDt = dtSec == null ? 0.4 : (dtSec > 1.2 ? 1.2 : dtSec);
+    final stepPace = (movedM != null && dtSec != null && dtSec >= 0.2) ? (movedM / dtSec) * 3.6 : rawKmh;
+    if (rawKmh < 8 && stepPace < 8) {
+      _idleFor += stepDt;
+    } else {
+      _idleFor = 0;
+    }
+    if (_idleFor >= 0.7) _course.forgetPace();
 
     var speedKmh = stabilizeSpeed(
       rawKmh,

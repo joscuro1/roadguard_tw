@@ -52,6 +52,9 @@ class AlertMemory {
       : spoken = spoken ?? {};
   final Map<String, SpokenRec> spoken;
   String? lastOverId;
+  String? approachId;
+  double? approachMin;
+  final Set<String> passed = {};
 }
 
 int gpsBarsFromAccuracy(double? accuracyM) {
@@ -120,7 +123,11 @@ AlertResult evaluateAlert({
   for (final cam in nearby) {
     if (!cameraAllowed(cam, settings.vehicleMode, settings.elevatedOnly)) continue;
     final dist = haversineM(fix.lat, fix.lng, cam.lat, cam.lng);
-    if (dist > radius) continue;
+    if (dist > radius) {
+      memory.passed.remove(cam.id);
+      continue;
+    }
+    if (memory.passed.contains(cam.id)) continue;
     final toCam = bearingDeg(fix.lat, fix.lng, cam.lat, cam.lng);
     if (!_isAhead(fix.heading, toCam)) continue;
     if (fix.heading != null && !_headingMatches(fix.heading!, cam, settings.myDirectionOnly)) continue;
@@ -128,6 +135,28 @@ AlertResult evaluateAlert({
       bestCam = cam;
       bestDist = dist;
       bestLow = fix.heading == null;
+    }
+  }
+
+  if (bestCam != null) {
+    final id = bestCam.id;
+    if (memory.approachId == id) {
+      if (memory.approachMin == null || bestDist < memory.approachMin!) {
+        memory.approachMin = bestDist;
+      }
+    } else {
+      memory.approachId = id;
+      memory.approachMin = bestDist;
+    }
+    final minD = memory.approachMin ?? bestDist;
+    // At the pole, or the distance is climbing again: you already passed it.
+    if (bestDist <= 28 || (minD <= 45 && bestDist > minD + 25)) {
+      memory.passed.add(id);
+      memory.approachId = null;
+      memory.approachMin = null;
+      bestCam = null;
+      bestDist = 0;
+      bestLow = false;
     }
   }
 

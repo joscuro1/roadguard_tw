@@ -180,8 +180,7 @@ void main() {
     s.next(50, 0.4);
     expect(s.next(0, 0.4), greaterThan(45));
     final second = s.next(0, 0.4);
-    expect(second, lessThan(40));
-    expect(second, greaterThan(20));
+    expect(second, lessThan(20));
   });
 
   test('no heading means no camera ahead', () {
@@ -248,5 +247,36 @@ void main() {
       memory: AlertMemory(),
     );
     expect(on.view.camera, isNull);
+  });
+
+  test('a camera you have reached is dropped', () {
+    const cam = Camera(
+      id: 'pole',
+      lat: 24.81,
+      lng: 120.97,
+      heading: 0,
+      bidir: true,
+      limitKph: 50,
+      road: '測試路',
+      city: '新竹市',
+      source: CameraSource.npa7320,
+      updatedAt: '2026-09-01',
+    );
+    final memory = AlertMemory();
+    final atPole = evaluateAlert(
+      fix: const GpsFix(
+        lat: 24.8098,
+        lng: 120.97,
+        speedKmh: 36,
+        heading: 0,
+        accuracyM: 8,
+        timestamp: 1,
+      ),
+      nearby: [cam],
+      settings: const AppSettings(),
+      memory: memory,
+    );
+    expect(atPole.view.camera, isNull);
+    expect(memory.passed, contains('pole'));
   });
 }

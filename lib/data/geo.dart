@@ -101,7 +101,7 @@ class SpeedSmoother {
     final crash = _v >= 15 && rawKmh <= _v * 0.45 && _v - rawKmh > 18;
     _crash = crash ? _crash + 1 : 0;
     // First bad sample is almost ignored. A second one is a real change.
-    final perSec = crash && _crash == 1 ? 10.0 : 32.0;
+    final perSec = crash && _crash == 1 ? 10.0 : (crash ? 80.0 : 32.0);
     final step = perSec * dt;
     var next = rawKmh;
     if (next < _v - step) next = _v - step;
@@ -125,6 +125,12 @@ class CourseTracker {
     _lng = null;
     _t = null;
     heading = null;
+    impliedKmh = null;
+    _pendingKmh = null;
+  }
+
+  /// Drop a stale cruise pace after the bike has actually stopped.
+  void forgetPace() {
     impliedKmh = null;
     _pendingKmh = null;
   }

@@ -110,7 +110,17 @@ class _DriveScreenState extends State<DriveScreen> {
                               color: _menuEnabled ? Rg.text : Rg.muted.withValues(alpha: 0.45),
                             ),
                           ),
-                          const SizedBox(width: 2),
+                          IconButton(
+                            tooltip: 'Settings',
+                            visualDensity: VisualDensity.compact,
+                            onPressed: () {
+                              Navigator.of(context).push(MaterialPageRoute(
+                                builder: (_) => SettingsScreen(service: service),
+                              ));
+                            },
+                            icon: Icon(Icons.settings_outlined, color: Rg.subtle),
+                          ),
+                          const SizedBox(width: 4),
                           Expanded(
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
@@ -134,16 +144,6 @@ class _DriveScreenState extends State<DriveScreen> {
                                 ),
                               ],
                             ),
-                          ),
-                          IconButton(
-                            tooltip: 'Settings',
-                            visualDensity: VisualDensity.compact,
-                            onPressed: () {
-                              Navigator.of(context).push(MaterialPageRoute(
-                                builder: (_) => SettingsScreen(service: service),
-                              ));
-                            },
-                            icon: Icon(Icons.settings_outlined, color: Rg.subtle),
                           ),
                           IconButton(
                             tooltip: 'Close app',

@@ -4,7 +4,7 @@ import 'package:google_fonts/google_fonts.dart';
 import '../location/drive_service.dart';
 import 'theme.dart';
 
-const appVersion = '1.3.9';
+const appVersion = '1.3.10';
 
 const _datasets = ['NPA 7320', 'NPA 13940', 'NPA 100856'];
 
