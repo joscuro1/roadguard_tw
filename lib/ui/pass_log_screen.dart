@@ -33,7 +33,7 @@ class PassLogScreen extends StatelessWidget {
                       icon: Icon(Icons.chevron_left, size: 28, color: Rg.subtle),
                     ),
                     Text(
-                      '過點紀錄',
+                      'Pass log',
                       style: GoogleFonts.rajdhani(fontSize: 22, fontWeight: FontWeight.w700, letterSpacing: 0.4),
                     ),
                   ],
@@ -42,12 +42,12 @@ class PassLogScreen extends StatelessWidget {
                   child: ListView(
                     padding: const EdgeInsets.fromLTRB(20, 8, 12, 32),
                     children: [
-                      Text('本趟', style: GoogleFonts.notoSansTc(fontSize: 11, letterSpacing: 1.2, color: Rg.muted)),
+                      Text('This ride', style: GoogleFonts.notoSansTc(fontSize: 11, letterSpacing: 1.2, color: Rg.muted)),
                       if (thisRide.isEmpty)
                         Padding(
                           padding: const EdgeInsets.symmetric(vertical: 28),
                           child: Text(
-                            '本趟尚未觸發警示',
+                            'No alerts this ride yet',
                             textAlign: TextAlign.center,
                             style: GoogleFonts.notoSansTc(fontSize: 14, color: Rg.subtle),
                           ),
@@ -56,7 +56,7 @@ class PassLogScreen extends StatelessWidget {
                         ...thisRide.map((row) => _PassRow(row: row, thisRide: true)),
                       if (prev.isNotEmpty) ...[
                         const SizedBox(height: 18),
-                        Text('先前', style: GoogleFonts.notoSansTc(fontSize: 11, letterSpacing: 1.2, color: Rg.muted)),
+                        Text('Earlier', style: GoogleFonts.notoSansTc(fontSize: 11, letterSpacing: 1.2, color: Rg.muted)),
                         ...prev.map((row) => _PassRow(row: row, thisRide: false)),
                       ],
                     ],

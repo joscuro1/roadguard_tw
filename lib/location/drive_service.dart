@@ -333,7 +333,7 @@ class DriveService {
           unawaited(passes.note(
             rideId: rideId,
             cameraId: cam.id,
-            name: (cam.road == null || cam.road!.isEmpty) ? '測速點' : cam.road!,
+            name: (cam.road == null || cam.road!.isEmpty) ? 'Camera' : cam.road!,
             typeLabel: passTypeLabel(cam),
             limitKph: cam.limitKph,
             aheadM: view.distanceM ?? 0,

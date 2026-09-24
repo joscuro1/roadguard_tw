@@ -8,7 +8,6 @@ import '../data/road_en.dart';
 import '../location/drive_service.dart';
 import '../location/drive_state.dart';
 import '../settings/app_settings.dart';
-import 'about_screen.dart';
 import 'pass_log_screen.dart';
 import 'settings_screen.dart';
 import 'speed_gauge.dart';
@@ -100,7 +99,18 @@ class _DriveScreenState extends State<DriveScreen> {
                             borderRadius: BorderRadius.circular(8),
                             child: Image.asset('assets/images/logo.jpg', width: 36, height: 36, fit: BoxFit.cover),
                           ),
-                          const SizedBox(width: 10),
+                          IconButton(
+                            tooltip: 'Logs',
+                            visualDensity: VisualDensity.compact,
+                            onPressed: _menuEnabled
+                                ? () => setState(() => _menuOpen = !_menuOpen)
+                                : null,
+                            icon: Icon(
+                              Icons.more_horiz,
+                              color: _menuEnabled ? Rg.text : Rg.muted.withValues(alpha: 0.45),
+                            ),
+                          ),
+                          const SizedBox(width: 2),
                           Expanded(
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
@@ -136,31 +146,10 @@ class _DriveScreenState extends State<DriveScreen> {
                             icon: Icon(Icons.settings_outlined, color: Rg.subtle),
                           ),
                           IconButton(
-                            tooltip: 'About',
-                            visualDensity: VisualDensity.compact,
-                            onPressed: () {
-                              Navigator.of(context).push(MaterialPageRoute(
-                                builder: (_) => AboutScreen(service: service),
-                              ));
-                            },
-                            icon: Icon(Icons.info_outline, color: Rg.subtle),
-                          ),
-                          IconButton(
                             tooltip: 'Close app',
                             visualDensity: VisualDensity.compact,
                             onPressed: () => confirmShutdown(context, service),
                             icon: Icon(Icons.power_settings_new, color: Rg.subtle),
-                          ),
-                          IconButton(
-                            tooltip: '更多',
-                            visualDensity: VisualDensity.compact,
-                            onPressed: _menuEnabled
-                                ? () => setState(() => _menuOpen = !_menuOpen)
-                                : null,
-                            icon: Icon(
-                              Icons.more_horiz,
-                              color: _menuEnabled ? Rg.text : Rg.muted.withValues(alpha: 0.45),
-                            ),
                           ),
                         ],
                       ),
@@ -207,7 +196,7 @@ class _DriveScreenState extends State<DriveScreen> {
                   ),
                   Positioned(
                     top: 52,
-                    right: 8,
+                    left: 48,
                     child: _RideMenu(
                       onPass: () => _openPassLog(),
                     ),
@@ -247,8 +236,7 @@ class _RideMenu extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text('過點紀錄', style: GoogleFonts.rajdhani(fontSize: 16, fontWeight: FontWeight.w700, color: Rg.text)),
-                    Text('Pass log', style: GoogleFonts.notoSansTc(fontSize: 11, color: Rg.muted)),
+                    Text('Pass log', style: GoogleFonts.rajdhani(fontSize: 16, fontWeight: FontWeight.w700, color: Rg.text)),
                   ],
                 ),
               ),
@@ -258,15 +246,9 @@ class _RideMenu extends StatelessWidget {
               child: Row(
                 children: [
                   Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text('路線紀錄', style: GoogleFonts.rajdhani(fontSize: 16, fontWeight: FontWeight.w700, color: Rg.muted)),
-                        Text('Trip log', style: GoogleFonts.notoSansTc(fontSize: 11, color: Rg.muted)),
-                      ],
-                    ),
+                    child: Text('Trip log', style: GoogleFonts.rajdhani(fontSize: 16, fontWeight: FontWeight.w700, color: Rg.muted)),
                   ),
-                  Text('即將推出', style: GoogleFonts.notoSansTc(fontSize: 11, color: Rg.muted)),
+                  Text('Coming soon', style: GoogleFonts.notoSansTc(fontSize: 11, color: Rg.muted)),
                 ],
               ),
             ),

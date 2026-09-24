@@ -54,8 +54,8 @@ class PassEntry {
         cameraId: json['cameraId'] as String? ?? '',
         rideId: json['rideId'] as String? ?? '',
         atMs: (json['atMs'] as num?)?.toInt() ?? 0,
-        name: json['name'] as String? ?? '測速點',
-        typeLabel: json['typeLabel'] as String? ?? '固定',
+        name: json['name'] as String? ?? 'Camera',
+        typeLabel: json['typeLabel'] as String? ?? 'Fixed',
         limitKph: (json['limitKph'] as num?)?.toInt(),
         aheadM: (json['aheadM'] as num?)?.toInt() ?? 0,
         calls: (json['calls'] as num?)?.toInt() == 2 ? 2 : 1,
@@ -64,10 +64,29 @@ class PassEntry {
 
 String passTypeLabel(Camera cam) {
   final road = cam.road ?? '';
-  if (road.contains('區間')) return '區間';
-  if (cam.resolvedKind == CameraKind.junction || road.contains('闖紅燈')) return '闖紅燈';
-  if (road.contains('科技')) return '科技執法';
-  return '固定';
+  if (road.contains('區間')) return 'Section';
+  if (cam.resolvedKind == CameraKind.junction || road.contains('闖紅燈')) return 'Red light';
+  if (road.contains('科技')) return 'Tech';
+  return 'Fixed';
+}
+
+String passTypeEn(String raw) {
+  switch (raw) {
+    case '區間':
+    case 'Section':
+      return 'Section';
+    case '闖紅燈':
+    case 'Red light':
+      return 'Red light';
+    case '科技執法':
+    case 'Tech':
+      return 'Tech';
+    case '固定':
+    case 'Fixed':
+      return 'Fixed';
+    default:
+      return raw;
+  }
 }
 
 String passClock(int atMs, {required bool thisRide}) {
@@ -80,15 +99,15 @@ String passClock(int atMs, {required bool thisRide}) {
   final today = DateTime(now.year, now.month, now.day);
   final day = DateTime(t.year, t.month, t.day);
   if (day == today) return clock;
-  if (day == today.subtract(const Duration(days: 1))) return '昨天 $clock';
+  if (day == today.subtract(const Duration(days: 1))) return 'Yesterday $clock';
   return '${t.month}/${t.day} $clock';
 }
 
 String passLine(PassEntry row, {required bool thisRide}) {
-  final limit = row.limitKph == null ? '速限 —' : '速限 ${row.limitKph}';
-  final calls = row.calls == 2 ? '叫兩次' : '叫一次';
+  final limit = row.limitKph == null ? 'Limit —' : 'Limit ${row.limitKph}';
+  final calls = row.calls == 2 ? 'Called twice' : 'Called once';
   final when = passClock(row.atMs, thisRide: thisRide);
-  return '$when · ${row.name} · ${row.typeLabel} · $limit · 提前 ${row.aheadM}m · $calls';
+  return '$when · ${row.name} · ${passTypeEn(row.typeLabel)} · $limit · ${row.aheadM}m ahead · $calls';
 }
 
 class PassLog extends ChangeNotifier {

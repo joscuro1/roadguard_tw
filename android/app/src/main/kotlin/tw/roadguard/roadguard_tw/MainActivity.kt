@@ -75,7 +75,7 @@ class MainActivity : FlutterActivity() {
                             type = "text/plain"
                             putExtra(Intent.EXTRA_TEXT, text)
                         }
-                        startActivity(Intent.createChooser(send, "分享"))
+                        startActivity(Intent.createChooser(send, "Share"))
                         result.success(null)
                     }
                     "forceClose" -> {

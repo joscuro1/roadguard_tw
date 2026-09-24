@@ -4,6 +4,7 @@ import 'package:permission_handler/permission_handler.dart';
 
 import '../location/drive_service.dart';
 import '../settings/app_settings.dart';
+import 'about_screen.dart';
 import 'theme.dart';
 
 class SettingsScreen extends StatelessWidget {
@@ -24,7 +25,7 @@ class SettingsScreen extends StatelessWidget {
               icon: Icon(Icons.chevron_left, size: 28, color: Rg.subtle),
               onPressed: () => Navigator.pop(context),
             ),
-            title: Text('Settings  1.3.8', style: GoogleFonts.rajdhani(fontWeight: FontWeight.w700)),
+            title: Text('Settings  1.3.9', style: GoogleFonts.rajdhani(fontWeight: FontWeight.w700)),
           ),
           body: ListView(
             padding: const EdgeInsets.fromLTRB(20, 8, 20, 40),
@@ -130,6 +131,36 @@ class SettingsScreen extends StatelessWidget {
               const _Group(
                 children: [
                   _BatteryRow(),
+                ],
+              ),
+              const SizedBox(height: 20),
+              _Group(
+                children: [
+                  InkWell(
+                    onTap: () {
+                      Navigator.of(context).push(MaterialPageRoute(
+                        builder: (_) => AboutScreen(service: service),
+                      ));
+                    },
+                    child: Padding(
+                      padding: const EdgeInsets.fromLTRB(16, 14, 12, 14),
+                      child: Row(
+                        children: [
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                const Text('About', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
+                                const SizedBox(height: 2),
+                                Text('Version, sources, privacy', style: TextStyle(fontSize: 12, height: 1.3, color: Rg.subtle)),
+                              ],
+                            ),
+                          ),
+                          Icon(Icons.chevron_right, color: Rg.muted),
+                        ],
+                      ),
+                    ),
+                  ),
                 ],
               ),
               const SizedBox(height: 20),
