@@ -92,35 +92,14 @@ class _DriveScreenState extends State<DriveScreen> {
                 Column(
                   children: [
                     Padding(
-                      padding: const EdgeInsets.fromLTRB(20, 16, 4, 4),
+                      padding: const EdgeInsets.fromLTRB(12, 12, 0, 4),
                       child: Row(
                         children: [
                           ClipRRect(
                             borderRadius: BorderRadius.circular(8),
                             child: Image.asset('assets/images/logo.jpg', width: 36, height: 36, fit: BoxFit.cover),
                           ),
-                          IconButton(
-                            tooltip: 'Logs',
-                            visualDensity: VisualDensity.compact,
-                            onPressed: _menuEnabled
-                                ? () => setState(() => _menuOpen = !_menuOpen)
-                                : null,
-                            icon: Icon(
-                              Icons.more_horiz,
-                              color: _menuEnabled ? Rg.text : Rg.muted.withValues(alpha: 0.45),
-                            ),
-                          ),
-                          IconButton(
-                            tooltip: 'Settings',
-                            visualDensity: VisualDensity.compact,
-                            onPressed: () {
-                              Navigator.of(context).push(MaterialPageRoute(
-                                builder: (_) => SettingsScreen(service: service),
-                              ));
-                            },
-                            icon: Icon(Icons.settings_outlined, color: Rg.subtle),
-                          ),
-                          const SizedBox(width: 4),
+                          const SizedBox(width: 10),
                           Expanded(
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
@@ -146,6 +125,39 @@ class _DriveScreenState extends State<DriveScreen> {
                             ),
                           ),
                           IconButton(
+                            tooltip: 'Logs',
+                            visualDensity: VisualDensity.compact,
+                            onPressed: _menuEnabled
+                                ? () => setState(() => _menuOpen = !_menuOpen)
+                                : null,
+                            icon: Icon(
+                              Icons.more_horiz,
+                              color: _menuEnabled ? Rg.text : Rg.muted.withValues(alpha: 0.45),
+                            ),
+                          ),
+                          IconButton(
+                            tooltip: service.settings.value.floatingDisplay ? 'Floating' : 'Float',
+                            visualDensity: VisualDensity.compact,
+                            onPressed: () async {
+                              final next = !service.settings.value.floatingDisplay;
+                              await service.applyOverlaySetting(next);
+                            },
+                            icon: Icon(
+                              Icons.picture_in_picture_alt_outlined,
+                              color: service.settings.value.floatingDisplay ? Rg.cyan : Rg.subtle,
+                            ),
+                          ),
+                          IconButton(
+                            tooltip: 'Settings',
+                            visualDensity: VisualDensity.compact,
+                            onPressed: () {
+                              Navigator.of(context).push(MaterialPageRoute(
+                                builder: (_) => SettingsScreen(service: service),
+                              ));
+                            },
+                            icon: Icon(Icons.settings_outlined, color: Rg.subtle),
+                          ),
+                          IconButton(
                             tooltip: 'Close app',
                             visualDensity: VisualDensity.compact,
                             onPressed: () => confirmShutdown(context, service),
@@ -161,28 +173,15 @@ class _DriveScreenState extends State<DriveScreen> {
                       gpsBars: d.gpsBars,
                       pulseToken: d.pulseToken,
                     ),
-                    const SizedBox(height: 8),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        _StatusChip(
-                          phase: d.phase,
-                          error: d.error,
-                          onTap: d.phase == DrivePhase.live ? null : () => service.start(),
-                        ),
-                        const SizedBox(width: 8),
-                        _FloatChip(
-                          on: service.settings.value.floatingDisplay,
-                          onTap: () async {
-                            final next = !service.settings.value.floatingDisplay;
-                            await service.applyOverlaySetting(next);
-                          },
-                        ),
-                      ],
-                    ),
                     Padding(
-                      padding: const EdgeInsets.fromLTRB(24, 8, 24, 20),
-                      child: _LocationCaption(d: d),
+                      padding: const EdgeInsets.fromLTRB(24, 28, 24, 20),
+                      child: d.phase == DrivePhase.live
+                          ? _LocationCaption(d: d)
+                          : _StatusChip(
+                              phase: d.phase,
+                              error: d.error,
+                              onTap: () => service.start(),
+                            ),
                     ),
                     const Spacer(),
                   ],
@@ -196,7 +195,7 @@ class _DriveScreenState extends State<DriveScreen> {
                   ),
                   Positioned(
                     top: 52,
-                    left: 48,
+                    right: 108,
                     child: _RideMenu(
                       onPass: () => _openPassLog(),
                     ),

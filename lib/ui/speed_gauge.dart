@@ -95,137 +95,136 @@ class _SpeedGaugeState extends State<SpeedGauge> with SingleTickerProviderStateM
     final color = _gaugeColor(_display, widget.limitKph, camNear);
     final limColor = _limitColor(_display, widget.limitKph, camNear);
     final shown = _display.round();
-    return Column(
+    return Stack(
       children: [
-        Padding(
-          padding: const EdgeInsets.fromLTRB(28, 20, 28, 12),
-          child: Row(
-            children: [
-              Expanded(
-                child: Column(
-                  children: [
-                    Text('LIMIT', style: GoogleFonts.rajdhani(fontSize: 9, letterSpacing: 2, color: Rg.muted)),
-                    const SizedBox(height: 2),
-                    Text(
-                      camNear && widget.limitKph != null ? '${widget.limitKph}' : '—',
-                      style: GoogleFonts.rajdhani(fontSize: 26, fontWeight: FontWeight.w700, color: limColor, height: 1),
+        Column(
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(28, 16, 28, 8),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Column(
+                      children: [
+                        Text('LIMIT', style: GoogleFonts.rajdhani(fontSize: 9, letterSpacing: 2, color: Rg.muted)),
+                        const SizedBox(height: 2),
+                        Text(
+                          camNear && widget.limitKph != null ? '${widget.limitKph}' : '—',
+                          style: GoogleFonts.rajdhani(fontSize: 26, fontWeight: FontWeight.w700, color: limColor, height: 1),
+                        ),
+                      ],
                     ),
-                  ],
-                ),
-              ),
-              Container(width: 1, height: 36, color: Rg.line),
-              Expanded(
-                child: Column(
-                  children: [
-                    Text('DIST', style: GoogleFonts.rajdhani(fontSize: 9, letterSpacing: 2, color: Rg.muted)),
-                    const SizedBox(height: 2),
-                    Text.rich(
-                      TextSpan(
-                        text: camNear ? '${widget.distanceM!}' : '—',
-                        children: [
-                          if (camNear)
-                            TextSpan(
-                              text: ' m',
-                              style: GoogleFonts.rajdhani(fontSize: 13, fontWeight: FontWeight.w600),
-                            ),
-                        ],
-                      ),
-                      style: GoogleFonts.rajdhani(
-                        fontSize: 26,
-                        fontWeight: FontWeight.w700,
-                        color: camNear ? Rg.cyan : Rg.muted,
-                        height: 1,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-        ),
-        SizedBox(
-          width: 300,
-          height: 300,
-          child: DecoratedBox(
-            decoration: BoxDecoration(
-              color: Rg.dial,
-              shape: BoxShape.circle,
-              boxShadow: widget.pulseToken > 0
-                  ? [BoxShadow(color: Rg.alert.withValues(alpha: 0.28), blurRadius: 18, spreadRadius: 2)]
-                  : null,
-            ),
-            child: Stack(
-              alignment: Alignment.center,
-              children: [
-                CustomPaint(
-                  size: const Size(300, 300),
-                  painter: _GaugePainter(
-                    speed: _display,
-                    limit: widget.limitKph?.toDouble(),
-                    camNear: camNear,
-                    color: color,
                   ),
-                ),
-                Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(
-                      '$shown',
-                      style: GoogleFonts.rajdhani(
-                        fontSize: 72,
-                        fontWeight: FontWeight.w700,
-                        height: 0.8,
-                        letterSpacing: -1.5,
-                        color: Rg.text,
-                      ),
+                  Container(width: 1, height: 36, color: Rg.line),
+                  Expanded(
+                    child: Column(
+                      children: [
+                        Text('DIST', style: GoogleFonts.rajdhani(fontSize: 9, letterSpacing: 2, color: Rg.muted)),
+                        const SizedBox(height: 2),
+                        Text.rich(
+                          TextSpan(
+                            text: camNear ? '${widget.distanceM!}' : '—',
+                            children: [
+                              if (camNear)
+                                TextSpan(
+                                  text: ' m',
+                                  style: GoogleFonts.rajdhani(fontSize: 13, fontWeight: FontWeight.w600),
+                                ),
+                            ],
+                          ),
+                          style: GoogleFonts.rajdhani(
+                            fontSize: 26,
+                            fontWeight: FontWeight.w700,
+                            color: camNear ? Rg.cyan : Rg.muted,
+                            height: 1,
+                          ),
+                        ),
+                      ],
                     ),
-                    const SizedBox(height: 4),
-                    Text(
-                      'km/h',
-                      style: GoogleFonts.rajdhani(
-                        fontSize: 11,
-                        fontWeight: FontWeight.w600,
-                        letterSpacing: 2.2,
+                  ),
+                ],
+              ),
+            ),
+            SizedBox(
+              width: 336,
+              height: 336,
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  color: Rg.dial,
+                  shape: BoxShape.circle,
+                  boxShadow: widget.pulseToken > 0
+                      ? [BoxShadow(color: Rg.alert.withValues(alpha: 0.28), blurRadius: 18, spreadRadius: 2)]
+                      : null,
+                ),
+                child: Stack(
+                  alignment: Alignment.center,
+                  children: [
+                    CustomPaint(
+                      size: const Size(336, 336),
+                      painter: _GaugePainter(
+                        speed: _display,
+                        limit: widget.limitKph?.toDouble(),
+                        camNear: camNear,
                         color: color,
                       ),
                     ),
+                    Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          '$shown',
+                          style: GoogleFonts.rajdhani(
+                            fontSize: 80,
+                            fontWeight: FontWeight.w700,
+                            height: 0.8,
+                            letterSpacing: -1.5,
+                            color: Rg.text,
+                          ),
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          'km/h',
+                          style: GoogleFonts.rajdhani(
+                            fontSize: 11,
+                            fontWeight: FontWeight.w600,
+                            letterSpacing: 2.2,
+                            color: color,
+                          ),
+                        ),
+                      ],
+                    ),
                   ],
                 ),
-              ],
+              ),
             ),
-          ),
+            const Padding(
+              padding: EdgeInsets.fromLTRB(20, 12, 20, 4),
+              child: _RideClock(),
+            ),
+          ],
         ),
-        Padding(
-          padding: const EdgeInsets.fromLTRB(20, 12, 20, 4),
-          child: Row(
-            children: [
-              const SizedBox(width: 40),
-              Expanded(
-                child: Center(
-                  child: const _RideClock(),
-                ),
-              ),
-              SizedBox(
-                width: 40,
-                height: 14,
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.end,
-                  crossAxisAlignment: CrossAxisAlignment.end,
-                  children: List.generate(4, (i) {
-                    const heights = [5.0, 8.0, 11.0, 14.0];
-                    return Container(
-                      width: 3,
-                      height: heights[i],
-                      margin: const EdgeInsets.only(left: 2),
-                      decoration: BoxDecoration(
-                        color: i < widget.gpsBars ? Rg.cyan : Rg.gpsOff,
-                        borderRadius: BorderRadius.circular(1),
-                      ),
-                    );
-                  }),
-                ),
-              ),
-            ],
+        Positioned(
+          top: 108,
+          right: 16,
+          child: SizedBox(
+            width: 32,
+            height: 14,
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.end,
+              crossAxisAlignment: CrossAxisAlignment.end,
+              children: List.generate(4, (i) {
+                const heights = [5.0, 8.0, 11.0, 14.0];
+                return Container(
+                  width: 3,
+                  height: heights[i],
+                  margin: const EdgeInsets.only(left: 2),
+                  decoration: BoxDecoration(
+                    color: i < widget.gpsBars ? Rg.cyan : Rg.gpsOff,
+                    borderRadius: BorderRadius.circular(1),
+                  ),
+                );
+              }),
+            ),
           ),
         ),
       ],
@@ -250,7 +249,7 @@ class _GaugePainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final cx = size.width / 2;
     final cy = size.height / 2;
-    const r = 122.0;
+    final r = size.width / 2 - 14;
     final needle = _angleForSpeed(speed);
     final limitAngle = camNear && limit != null ? _angleForSpeed(limit!) : null;
 
@@ -312,7 +311,7 @@ class _GaugePainter extends CustomPainter {
           ..strokeWidth = 2.2
           ..strokeCap = StrokeCap.round,
       );
-      final lp = _polar(cx, cy, r - 32, a);
+      final lp = _polar(cx, cy, r - 28, a);
       tp.text = TextSpan(
         text: '${v.toInt()}',
         style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: Rg.label),
@@ -340,7 +339,7 @@ class _GaugePainter extends CustomPainter {
 
     canvas.drawCircle(
       Offset(cx, cy),
-      72,
+      78,
       Paint()
         ..color = const Color(0xFF1C222A)
         ..style = PaintingStyle.stroke
@@ -403,9 +402,9 @@ class _RideClockState extends State<_RideClock> {
     return Text(
       '$h:$m',
       style: GoogleFonts.rajdhani(
-        fontSize: 28,
+        fontSize: 42,
         fontWeight: FontWeight.w600,
-        letterSpacing: 3,
+        letterSpacing: 2,
         color: Rg.text,
       ),
     );
