@@ -62,7 +62,9 @@ jobs:
           tag_name: v${{ env.VER }}
           name: RoadguardTW ${{ env.VER }}
           make_latest: true
-          files: build/app/outputs/flutter-apk/RoadguardTW.apk
+          files: |
+            build/app/outputs/flutter-apk/RoadguardTW.apk
+            build/app/outputs/flutter-apk/RoadguardTW-${{ env.VER }}.apk
           body: |
             Tap the APK to update — same app, version goes up. No uninstall.
             Sideload signed. Allow Install unknown apps.
