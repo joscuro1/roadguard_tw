@@ -1,10 +1,13 @@
+import 'dart:math' as math;
+
 import '../data/camera_kind.dart';
 import '../data/geo.dart';
 import '../models/camera.dart';
 import '../settings/app_settings.dart';
 
-const aheadDeg = 75.0;
-const headingMatchDeg = 60.0;
+const aheadDeg = 50.0;
+const headingMatchDeg = 80.0;
+const passBehindDeg = 100.0;
 const voiceApproachM = 500.0;
 const voiceReminderM = 200.0;
 const minVoiceSpeed = 15.0;
@@ -82,6 +85,14 @@ bool _isAhead(double? deviceHeading, double toCamera) {
   return smallestAngle(deviceHeading, toCamera) <= aheadDeg;
 }
 
+/// A pole on the next block is still inside a wide cone. Keep the one near this lane.
+bool _onMyRoad(double distM, double angleDeg) {
+  if (angleDeg > aheadDeg) return false;
+  final cross = distM * math.sin(angleDeg * math.pi / 180);
+  final maxCross = 50.0 + distM * 0.10;
+  return cross <= maxCross;
+}
+
 bool _isJunction(Camera cam) =>
     cam.resolvedKind == CameraKind.junction || cam.source == CameraSource.redlight100856;
 
@@ -128,8 +139,15 @@ AlertResult evaluateAlert({
       continue;
     }
     if (memory.passed.contains(cam.id)) continue;
+    if (memory.approachId == cam.id &&
+        memory.approachMin != null &&
+        dist < memory.approachMin! - 150) {
+      continue;
+    }
     final toCam = bearingDeg(fix.lat, fix.lng, cam.lat, cam.lng);
+    final angle = fix.heading == null ? 180.0 : smallestAngle(fix.heading!, toCam);
     if (!_isAhead(fix.heading, toCam)) continue;
+    if (!_onMyRoad(dist, angle)) continue;
     if (fix.heading != null && !_headingMatches(fix.heading!, cam, settings.myDirectionOnly)) continue;
     if (bestCam == null || dist < bestDist) {
       bestCam = cam;
@@ -148,15 +166,21 @@ AlertResult evaluateAlert({
       memory.approachId = id;
       memory.approachMin = bestDist;
     }
-    final minD = memory.approachMin ?? bestDist;
-    // At the pole, or the distance is climbing again: you already passed it.
-    if (bestDist <= 28 || (minD <= 45 && bestDist > minD + 25)) {
-      memory.passed.add(id);
-      memory.approachId = null;
-      memory.approachMin = null;
-      bestCam = null;
-      bestDist = 0;
-      bestLow = false;
+  } else if (memory.approachId != null && fix.heading != null) {
+    for (final cam in nearby) {
+      if (cam.id != memory.approachId) continue;
+      final dist = haversineM(fix.lat, fix.lng, cam.lat, cam.lng);
+      final angle = smallestAngle(
+        fix.heading!,
+        bearingDeg(fix.lat, fix.lng, cam.lat, cam.lng),
+      );
+      final minD = memory.approachMin ?? dist;
+      if (angle > passBehindDeg && minD <= 200) {
+        memory.passed.add(cam.id);
+        memory.approachId = null;
+        memory.approachMin = null;
+      }
+      break;
     }
   }
 

@@ -249,13 +249,13 @@ void main() {
     expect(on.view.camera, isNull);
   });
 
-  test('a camera you have reached is dropped', () {
+  test('a camera still ahead is kept, and one you passed is dropped', () {
     const cam = Camera(
       id: 'pole',
       lat: 24.81,
       lng: 120.97,
       heading: 0,
-      bidir: true,
+      bidir: false,
       limitKph: 50,
       road: '測試路',
       city: '新竹市',
@@ -263,9 +263,9 @@ void main() {
       updatedAt: '2026-09-01',
     );
     final memory = AlertMemory();
-    final atPole = evaluateAlert(
+    final approaching = evaluateAlert(
       fix: const GpsFix(
-        lat: 24.8098,
+        lat: 24.8085,
         lng: 120.97,
         speedKmh: 36,
         heading: 0,
@@ -276,7 +276,108 @@ void main() {
       settings: const AppSettings(),
       memory: memory,
     );
-    expect(atPole.view.camera, isNull);
+    expect(approaching.view.camera?.id, 'pole');
+    final passed = evaluateAlert(
+      fix: const GpsFix(
+        lat: 24.8104,
+        lng: 120.97,
+        speedKmh: 36,
+        heading: 0,
+        accuracyM: 8,
+        timestamp: 2,
+      ),
+      nearby: [cam],
+      settings: const AppSettings(),
+      memory: memory,
+    );
+    expect(passed.view.camera, isNull);
     expect(memory.passed, contains('pole'));
+  });
+
+  test('a pole on the next block does not warn', () {
+    const cam = Camera(
+      id: 'side',
+      lat: 24.80314,
+      lng: 120.96158,
+      heading: null,
+      bidir: true,
+      limitKph: 50,
+      road: '旁邊路',
+      city: '新竹市',
+      source: CameraSource.npa7320,
+      updatedAt: '2026-09-01',
+    );
+    final result = evaluateAlert(
+      fix: const GpsFix(
+        lat: 24.8,
+        lng: 120.96,
+        speedKmh: 45,
+        heading: 0,
+        accuracyM: 8,
+        timestamp: 1,
+      ),
+      nearby: [cam],
+      settings: const AppSettings(),
+      memory: AlertMemory(),
+    );
+    expect(result.view.camera, isNull);
+  });
+
+  test('one close GPS jump does not cancel a camera you have not reached', () {
+    const cam = Camera(
+      id: 'jump',
+      lat: 24.81,
+      lng: 120.97,
+      heading: 0,
+      bidir: false,
+      limitKph: 50,
+      road: '測試路',
+      city: '新竹市',
+      source: CameraSource.npa7320,
+      updatedAt: '2026-09-01',
+    );
+    final memory = AlertMemory();
+    evaluateAlert(
+      fix: const GpsFix(
+        lat: 24.806,
+        lng: 120.97,
+        speedKmh: 40,
+        heading: 0,
+        accuracyM: 12,
+        timestamp: 1,
+      ),
+      nearby: [cam],
+      settings: const AppSettings(),
+      memory: memory,
+    );
+    final jumped = evaluateAlert(
+      fix: const GpsFix(
+        lat: 24.80985,
+        lng: 120.97,
+        speedKmh: 40,
+        heading: 0,
+        accuracyM: 12,
+        timestamp: 2,
+      ),
+      nearby: [cam],
+      settings: const AppSettings(),
+      memory: memory,
+    );
+    expect(jumped.view.camera, isNull);
+    expect(memory.passed, isNot(contains('jump')));
+    final stillAhead = evaluateAlert(
+      fix: const GpsFix(
+        lat: 24.807,
+        lng: 120.97,
+        speedKmh: 40,
+        heading: 0,
+        accuracyM: 12,
+        timestamp: 3,
+      ),
+      nearby: [cam],
+      settings: const AppSettings(),
+      memory: memory,
+    );
+    expect(stillAhead.view.camera?.id, 'jump');
   });
 }
