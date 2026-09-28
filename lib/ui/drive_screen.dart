@@ -12,6 +12,7 @@ import 'pass_log_screen.dart';
 import 'settings_screen.dart';
 import 'speed_gauge.dart';
 import 'theme.dart';
+import 'trip_log_screen.dart';
 
 class DriveScreen extends StatefulWidget {
   const DriveScreen({super.key, required this.service});
@@ -28,6 +29,7 @@ class _DriveScreenState extends State<DriveScreen> {
   bool _menuEnabled = false;
   bool _menuOpen = false;
   bool _passOpen = false;
+  bool _tripOpen = false;
 
   @override
   void initState() {
@@ -50,21 +52,32 @@ class _DriveScreenState extends State<DriveScreen> {
     if (moving) {
       _zeroSince = null;
       final closeMenu = _menuOpen || _menuEnabled;
-      final closePass = _passOpen;
-      if (!closeMenu && !closePass) return;
+      final closeLogs = _passOpen || _tripOpen;
+      if (!closeMenu && !closeLogs) return;
       setState(() {
         _menuEnabled = false;
         _menuOpen = false;
       });
-      if (closePass) {
+      if (closeLogs) {
         _passOpen = false;
-        Navigator.of(context).maybePop();
+        _tripOpen = false;
+        Navigator.of(context).popUntil((route) => route.isFirst);
       }
       return;
     }
     _zeroSince ??= DateTime.now();
     final enabled = DateTime.now().difference(_zeroSince!).inMilliseconds >= passStopMs;
     if (enabled != _menuEnabled) setState(() => _menuEnabled = enabled);
+  }
+
+  Future<void> _openTripLog() async {
+    setState(() => _menuOpen = false);
+    _tripOpen = true;
+    await Navigator.of(context).push(MaterialPageRoute(
+      builder: (_) => TripLogScreen(service: service),
+    ));
+    if (!mounted) return;
+    _tripOpen = false;
   }
 
   Future<void> _openPassLog() async {
@@ -198,6 +211,7 @@ class _DriveScreenState extends State<DriveScreen> {
                     right: 108,
                     child: _RideMenu(
                       onPass: () => _openPassLog(),
+                      onTrip: () => _openTripLog(),
                     ),
                   ),
                 ],
@@ -211,8 +225,9 @@ class _DriveScreenState extends State<DriveScreen> {
 }
 
 class _RideMenu extends StatelessWidget {
-  const _RideMenu({required this.onPass});
+  const _RideMenu({required this.onPass, required this.onTrip});
   final VoidCallback onPass;
+  final VoidCallback onTrip;
 
   @override
   Widget build(BuildContext context) {
@@ -231,24 +246,27 @@ class _RideMenu extends StatelessWidget {
             InkWell(
               onTap: onPass,
               child: Padding(
-                padding: const EdgeInsets.fromLTRB(16, 12, 16, 10),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+                padding: const EdgeInsets.fromLTRB(14, 12, 16, 10),
+                child: Row(
                   children: [
+                    Icon(Icons.checklist, size: 18, color: Rg.subtle),
+                    const SizedBox(width: 10),
                     Text('Pass log', style: GoogleFonts.rajdhani(fontSize: 16, fontWeight: FontWeight.w700, color: Rg.text)),
                   ],
                 ),
               ),
             ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 6, 16, 12),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Text('Trip log', style: GoogleFonts.rajdhani(fontSize: 16, fontWeight: FontWeight.w700, color: Rg.muted)),
-                  ),
-                  Text('Coming soon', style: GoogleFonts.notoSansTc(fontSize: 11, color: Rg.muted)),
-                ],
+            InkWell(
+              onTap: onTrip,
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(14, 8, 16, 12),
+                child: Row(
+                  children: [
+                    Icon(Icons.route, size: 18, color: Rg.subtle),
+                    const SizedBox(width: 10),
+                    Text('Trip log', style: GoogleFonts.rajdhani(fontSize: 16, fontWeight: FontWeight.w700, color: Rg.text)),
+                  ],
+                ),
               ),
             ),
           ],

@@ -7,18 +7,21 @@ import '../location/overlay_bridge.dart';
 import 'theme.dart';
 
 class PassLogScreen extends StatelessWidget {
-  const PassLogScreen({super.key, required this.service});
+  const PassLogScreen({super.key, required this.service, this.rideId});
   final DriveService service;
+  final String? rideId;
 
   @override
   Widget build(BuildContext context) {
     return ListenableBuilder(
       listenable: service.passes,
       builder: (context, _) {
-        final ride = service.rideId;
-        final rows = service.passes.entries;
+        final ride = rideId ?? service.rideId;
+        final rows = rideId == null
+            ? service.passes.entries
+            : service.passes.entries.where((e) => e.rideId == rideId).toList();
         final thisRide = rows.where((e) => e.rideId == ride).toList();
-        final prev = rows.where((e) => e.rideId != ride).toList();
+        final prev = rideId == null ? rows.where((e) => e.rideId != ride).toList() : const <PassEntry>[];
         return Scaffold(
           backgroundColor: Rg.phone,
           body: SafeArea(
@@ -42,7 +45,10 @@ class PassLogScreen extends StatelessWidget {
                   child: ListView(
                     padding: const EdgeInsets.fromLTRB(20, 8, 12, 32),
                     children: [
-                      Text('This ride', style: GoogleFonts.notoSansTc(fontSize: 11, letterSpacing: 1.2, color: Rg.muted)),
+                      Text(
+                        rideId == null ? 'This ride' : 'This trip',
+                        style: GoogleFonts.notoSansTc(fontSize: 11, letterSpacing: 1.2, color: Rg.muted),
+                      ),
                       if (thisRide.isEmpty)
                         Padding(
                           padding: const EdgeInsets.symmetric(vertical: 28),

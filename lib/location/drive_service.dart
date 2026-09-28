@@ -13,6 +13,7 @@ import '../alert/voice_alerts.dart';
 import '../data/camera_repository.dart';
 import '../data/geo.dart';
 import '../data/pass_log.dart';
+import '../data/trip_log.dart';
 import '../models/camera.dart';
 import '../settings/app_settings.dart';
 import 'drive_state.dart';
@@ -34,6 +35,7 @@ class DriveService {
   final void Function() startCallback;
   final VoiceAlerts voice = VoiceAlerts();
   final PassLog passes = PassLog();
+  final TripLog trips = TripLog();
   final String rideId = DateTime.now().millisecondsSinceEpoch.toString();
 
   bool running = false;
@@ -60,6 +62,7 @@ class DriveService {
     await repository.ensureLoaded();
     await settings.hydrate();
     await passes.load();
+    await trips.load();
     await voice.warm();
     state.setCameraCount(repository.size);
     state.setPhase(DrivePhase.starting, error: 'Getting location…');
@@ -331,6 +334,13 @@ class DriveService {
       lat: fix.lat,
       lng: fix.lng,
     );
+    trips.noteMove(
+      rideId: rideId,
+      atMs: fix.timestamp,
+      lat: fix.lat,
+      lng: fix.lng,
+      speedKmh: view.speedKmh,
+    );
 
     if (result.voice != null) {
       final now = DateTime.now().millisecondsSinceEpoch;
@@ -449,6 +459,7 @@ class DriveService {
   }
 
   Future<void> shutdown() async {
+    await trips.flush();
     await settings.setFloatingDisplay(false);
     await stop();
     await OverlayBridge.forceClose();
