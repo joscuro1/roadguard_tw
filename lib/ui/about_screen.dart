@@ -49,11 +49,6 @@ class AboutScreen extends StatelessWidget {
                       'v$appVersion · DEVtoy',
                       style: GoogleFonts.rajdhani(fontSize: 12, fontWeight: FontWeight.w600, color: Rg.muted),
                     ),
-                    const SizedBox(height: 4),
-                    Text(
-                      'Free GPS speed and official camera alerts. On-device.',
-                      style: TextStyle(fontSize: 12, height: 1.35, color: Rg.subtle),
-                    ),
                   ],
                 ),
               ),
@@ -66,6 +61,49 @@ class AboutScreen extends StatelessWidget {
               const SizedBox(width: 8),
               Expanded(child: _Stat(label: 'Snapshot', value: repo.updatedAt)),
             ],
+          ),
+          const SizedBox(height: 12),
+          _Card(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text('What it’s for', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: Rg.muted)),
+                const SizedBox(height: 8),
+                Text(
+                  'RoadGuard TW is a speed and camera alert for riding and driving in Taiwan. The home screen is a GPS speedometer. When an official camera is ahead on your side of the road, it shows the speed limit and how far away it is, and it can speak that warning in English.',
+                  style: TextStyle(fontSize: 13, height: 1.45, color: Rg.subtle),
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  'The list is National Police Agency open data: fixed speed poles, freeway cameras, and red-light cameras. It is not a navigation map, and it does not include mobile patrols. Pick Full, Car, Motorcycle, or Scooter so freeway and fast-lane poles can be skipped when they do not apply to you.',
+                  style: TextStyle(fontSize: 13, height: 1.45, color: Rg.subtle),
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  'Pass log keeps each alert from the ride. Trip log, opened when you are stopped, shows the time, distance, and top speed for that ride. Location and the logs stay on this phone. There is no account. Follow the posted sign. This app is not part of the police.',
+                  style: TextStyle(fontSize: 13, height: 1.45, color: Rg.subtle),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 12),
+          _Card(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text('Changelog', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: Rg.muted)),
+                const SizedBox(height: 8),
+                Text('Version $appVersion', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: Rg.text)),
+                const SizedBox(height: 6),
+                Text(
+                  'Light, Dark, or System, from the Settings dropdown.\n'
+                  'One-way cameras stay quiet when you ride the opposite way, from 12 km/h.\n'
+                  'Pass log stores the file direction, your heading, and why it fired.\n'
+                  'Trip log is a parked summary. Tap a ride for its passes.',
+                  style: TextStyle(fontSize: 13, height: 1.45, color: Rg.subtle),
+                ),
+              ],
+            ),
           ),
           const SizedBox(height: 12),
           _Card(

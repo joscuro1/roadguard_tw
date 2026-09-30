@@ -2,6 +2,19 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 
+import '../settings/app_settings.dart';
+
+bool appearanceIsLight(ThemeChoice choice, Brightness platform) {
+  switch (choice) {
+    case ThemeChoice.light:
+      return true;
+    case ThemeChoice.dark:
+      return false;
+    case ThemeChoice.system:
+      return platform == Brightness.light;
+  }
+}
+
 class Rg {
   static bool _light = false;
   static bool get isLight => _light;
@@ -58,21 +71,34 @@ TextTheme rgTextTheme() {
 ThemeData rgTheme({required bool light}) {
   Rg.apply(light: light);
   final text = rgTextTheme();
+  final scheme = (light ? const ColorScheme.light() : const ColorScheme.dark()).copyWith(
+    primary: Rg.cyan,
+    onPrimary: Colors.white,
+    secondary: Rg.cyan,
+    onSecondary: Colors.white,
+    surface: Rg.phone,
+    onSurface: Rg.text,
+    error: Rg.alert,
+    onError: Colors.white,
+    outline: Rg.line,
+  );
+  final thumb = WidgetStateProperty.resolveWith((Set<WidgetState> s) {
+    if (s.contains(WidgetState.selected)) return Colors.white;
+    return light ? Colors.white : const Color(0xFFC5CDD6);
+  });
+  final track = WidgetStateProperty.resolveWith((Set<WidgetState> s) {
+    if (s.contains(WidgetState.selected)) return Rg.cyan;
+    return light ? const Color(0xFFD5DBE3) : const Color(0xFF3A414C);
+  });
+  final outline = WidgetStateProperty.all(light ? const Color(0xFFC5CDD6) : const Color(0xFF3A414C));
   return ThemeData(
     brightness: light ? Brightness.light : Brightness.dark,
     scaffoldBackgroundColor: Rg.page,
-    colorScheme: ColorScheme(
-      brightness: light ? Brightness.light : Brightness.dark,
-      primary: Rg.cyan,
-      onPrimary: Rg.page,
-      secondary: Rg.cyan,
-      onSecondary: Rg.page,
-      error: Rg.alert,
-      onError: Rg.page,
-      surface: Rg.phone,
-      onSurface: Rg.text,
-    ),
+    canvasColor: Rg.phone,
+    colorScheme: scheme,
     textTheme: text,
+    iconTheme: IconThemeData(color: Rg.text),
+    dividerColor: Rg.line,
     appBarTheme: AppBarTheme(
       backgroundColor: Rg.phone,
       foregroundColor: Rg.text,
@@ -80,21 +106,45 @@ ThemeData rgTheme({required bool light}) {
       titleTextStyle: text.titleLarge?.copyWith(fontSize: 20),
     ),
     switchTheme: SwitchThemeData(
-      thumbColor: WidgetStateProperty.resolveWith((s) {
+      thumbColor: thumb,
+      trackColor: track,
+      trackOutlineColor: outline,
+    ),
+    radioTheme: RadioThemeData(
+      fillColor: WidgetStateProperty.resolveWith((s) {
         if (s.contains(WidgetState.selected)) return Rg.cyan;
-        return light ? const Color(0xFFF8FAFC) : const Color(0xFF9CA3AF);
+        return light ? const Color(0xFF6B7380) : const Color(0xFF8B939E);
       }),
-      trackColor: WidgetStateProperty.resolveWith((s) {
-        if (s.contains(WidgetState.selected)) {
-          return Rg.cyan.withValues(alpha: 0.45);
-        }
-        return light ? const Color(0xFFD1D5DB) : const Color(0xFF3A414C);
+    ),
+    checkboxTheme: CheckboxThemeData(
+      fillColor: WidgetStateProperty.resolveWith((s) {
+        if (s.contains(WidgetState.selected)) return Rg.cyan;
+        return Colors.transparent;
       }),
+      checkColor: WidgetStateProperty.all(Colors.white),
+      side: BorderSide(color: light ? const Color(0xFF6B7380) : const Color(0xFF8B939E)),
     ),
     sliderTheme: SliderThemeData(
       activeTrackColor: Rg.cyan,
-      thumbColor: Rg.cyan,
-      inactiveTrackColor: Rg.line,
+      thumbColor: Colors.white,
+      inactiveTrackColor: light ? const Color(0xFFD5DBE3) : const Color(0xFF3A414C),
+      overlayColor: Rg.cyan.withValues(alpha: 0.16),
+    ),
+    outlinedButtonTheme: OutlinedButtonThemeData(
+      style: OutlinedButton.styleFrom(
+        foregroundColor: Rg.text,
+        backgroundColor: Rg.phone,
+        side: BorderSide(color: Rg.line),
+      ),
+    ),
+    textButtonTheme: TextButtonThemeData(
+      style: TextButton.styleFrom(foregroundColor: Rg.cyan),
+    ),
+    iconButtonTheme: IconButtonThemeData(
+      style: IconButton.styleFrom(foregroundColor: Rg.subtle),
+    ),
+    dropdownMenuTheme: DropdownMenuThemeData(
+      textStyle: TextStyle(color: Rg.text, fontSize: 14, fontWeight: FontWeight.w600),
     ),
     useMaterial3: true,
   );

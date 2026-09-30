@@ -166,6 +166,7 @@ class _SpeedGaugeState extends State<SpeedGauge> with SingleTickerProviderStateM
                         limit: widget.limitKph?.toDouble(),
                         camNear: camNear,
                         color: color,
+                        light: Rg.isLight,
                       ),
                     ),
                     Column(
@@ -238,12 +239,14 @@ class _GaugePainter extends CustomPainter {
     required this.limit,
     required this.camNear,
     required this.color,
+    required this.light,
   });
 
   final double speed;
   final double? limit;
   final bool camNear;
   final Color color;
+  final bool light;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -366,7 +369,7 @@ class _GaugePainter extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant _GaugePainter old) {
-    return old.speed != speed || old.limit != limit || old.camNear != camNear || old.color != color;
+    return old.speed != speed || old.limit != limit || old.camNear != camNear || old.color != color || old.light != light;
   }
 }
 

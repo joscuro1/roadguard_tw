@@ -100,11 +100,41 @@ class SettingsScreen extends StatelessWidget {
               const _Label('Display'),
               _Group(
                 children: [
-                  _ToggleRow(
-                    title: 'Light mode',
-                    hint: 'For daytime glare',
-                    value: s.value.lightMode,
-                    onChanged: s.setLightMode,
+                  _Field(
+                    title: 'Appearance',
+                    hint: 'Light, Dark, or follow the phone',
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 12),
+                      decoration: BoxDecoration(
+                        color: Rg.phone,
+                        borderRadius: BorderRadius.circular(12),
+                        border: Border.all(color: Rg.line),
+                      ),
+                      child: DropdownButtonHideUnderline(
+                        child: DropdownButton<ThemeChoice>(
+                          value: s.value.themeMode,
+                          isExpanded: true,
+                          borderRadius: BorderRadius.circular(12),
+                          dropdownColor: Rg.phone,
+                          icon: Icon(Icons.expand_more, color: Rg.subtle),
+                          style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: Rg.text),
+                          items: [
+                            for (final item in const [
+                              (ThemeChoice.light, 'Light'),
+                              (ThemeChoice.dark, 'Dark'),
+                              (ThemeChoice.system, 'System'),
+                            ])
+                              DropdownMenuItem(
+                                value: item.$1,
+                                child: Text(item.$2, style: TextStyle(color: Rg.text, fontSize: 14)),
+                              ),
+                          ],
+                          onChanged: (v) {
+                            if (v != null) s.setThemeMode(v);
+                          },
+                        ),
+                      ),
+                    ),
                   ),
                   _ToggleRow(
                     title: 'Keep screen on',
@@ -128,9 +158,15 @@ class SettingsScreen extends StatelessWidget {
               ),
               const SizedBox(height: 20),
               const _Label('Battery'),
-              const _Group(
+              _Group(
                 children: [
-                  _BatteryRow(),
+                  const _BatteryRow(),
+                  _ToggleRow(
+                    title: '省電',
+                    hint: 'Slower GPS after a trip. Off keeps full GPS while the screen is on.',
+                    value: s.value.powerSaver,
+                    onChanged: s.setPowerSaver,
+                  ),
                 ],
               ),
               const SizedBox(height: 20),
@@ -331,7 +367,20 @@ class _ToggleRow extends StatelessWidget {
               ],
             ),
           ),
-          Switch.adaptive(value: value, onChanged: onChanged),
+          Switch.adaptive(
+            value: value,
+            onChanged: onChanged,
+            thumbColor: WidgetStateProperty.resolveWith((states) {
+              return Colors.white;
+            }),
+            trackColor: WidgetStateProperty.resolveWith((states) {
+              if (states.contains(WidgetState.selected)) return Rg.cyan;
+              return Rg.isLight ? const Color(0xFFD5DBE3) : const Color(0xFF3A414C);
+            }),
+            trackOutlineColor: WidgetStateProperty.all(
+              Rg.isLight ? const Color(0xFFC5CDD6) : const Color(0xFF3A414C),
+            ),
+          ),
         ],
       ),
     );
@@ -394,9 +443,9 @@ class _VehicleGrid extends StatelessWidget {
           child: Container(
             padding: const EdgeInsets.fromLTRB(10, 12, 10, 10),
             decoration: BoxDecoration(
-              color: on ? Rg.dial : Rg.elevated,
+              color: on ? Rg.phone : Rg.elevated,
               borderRadius: BorderRadius.circular(16),
-              border: Border.all(color: on ? Rg.cyan : Rg.line),
+              border: Border.all(color: on ? Rg.cyan : Rg.line, width: on ? 1.5 : 1),
             ),
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
@@ -404,10 +453,10 @@ class _VehicleGrid extends StatelessWidget {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    Icon(c.$4, size: 24, color: on ? Rg.text : Rg.subtle),
+                    Icon(c.$4, size: 24, color: on ? Rg.cyan : Rg.subtle),
                     if (c.$5 != null) ...[
                       const SizedBox(width: 6),
-                      Icon(c.$5, size: 22, color: on ? Rg.text : Rg.subtle),
+                      Icon(c.$5, size: 22, color: on ? Rg.cyan : Rg.subtle),
                     ],
                   ],
                 ),
@@ -449,7 +498,7 @@ class _Segmented extends StatelessWidget {
                   height: 36,
                   alignment: Alignment.center,
                   decoration: BoxDecoration(
-                    color: o.$1 == value ? Rg.text : Colors.transparent,
+                    color: o.$1 == value ? Rg.cyan : Colors.transparent,
                     borderRadius: BorderRadius.circular(8),
                   ),
                   child: Text(
@@ -457,7 +506,7 @@ class _Segmented extends StatelessWidget {
                     style: GoogleFonts.rajdhani(
                       fontWeight: FontWeight.w700,
                       fontSize: 13,
-                      color: o.$1 == value ? Rg.page : Rg.subtle,
+                      color: o.$1 == value ? Colors.white : Rg.subtle,
                     ),
                   ),
                 ),

@@ -8,6 +8,21 @@ const graceOptions = [0, 5, 10];
 
 enum VehicleMode { full, car, motorcycle, scooter }
 
+enum ThemeChoice { system, light, dark }
+
+ThemeChoice parseThemeChoice(String? raw, bool? legacyLight) {
+  switch (raw) {
+    case 'system':
+      return ThemeChoice.system;
+    case 'light':
+      return ThemeChoice.light;
+    case 'dark':
+      return ThemeChoice.dark;
+    default:
+      return (legacyLight ?? false) ? ThemeChoice.light : ThemeChoice.dark;
+  }
+}
+
 const vehicleLabels = {
   VehicleMode.full: 'Full',
   VehicleMode.car: 'Car',
@@ -31,7 +46,8 @@ class AppSettings {
     this.myDirectionOnly = true,
     this.floatingDisplay = false,
     this.backgroundMode = true,
-    this.lightMode = false,
+    this.themeMode = ThemeChoice.dark,
+    this.powerSaver = false,
   });
 
   final int alertDistanceM;
@@ -44,7 +60,9 @@ class AppSettings {
   final bool myDirectionOnly;
   final bool floatingDisplay;
   final bool backgroundMode;
-  final bool lightMode;
+  final ThemeChoice themeMode;
+  /// Slower GPS after a trip. Off by default. Never cuts GPS during a ride.
+  final bool powerSaver;
 
   AppSettings copyWith({
     int? alertDistanceM,
@@ -57,7 +75,8 @@ class AppSettings {
     bool? myDirectionOnly,
     bool? floatingDisplay,
     bool? backgroundMode,
-    bool? lightMode,
+    ThemeChoice? themeMode,
+    bool? powerSaver,
   }) {
     return AppSettings(
       alertDistanceM: alertDistanceM ?? this.alertDistanceM,
@@ -70,7 +89,8 @@ class AppSettings {
       myDirectionOnly: myDirectionOnly ?? this.myDirectionOnly,
       floatingDisplay: floatingDisplay ?? this.floatingDisplay,
       backgroundMode: backgroundMode ?? this.backgroundMode,
-      lightMode: lightMode ?? this.lightMode,
+      themeMode: themeMode ?? this.themeMode,
+      powerSaver: powerSaver ?? this.powerSaver,
     );
   }
 
@@ -85,7 +105,8 @@ class AppSettings {
         'myDirectionOnly': myDirectionOnly,
         'floatingDisplay': floatingDisplay,
         'backgroundMode': backgroundMode,
-        'lightMode': lightMode,
+        'themeMode': themeMode.name,
+        'powerSaver': powerSaver,
       };
 
   factory AppSettings.fromJson(Map<String, dynamic> json) {
@@ -102,7 +123,8 @@ class AppSettings {
       myDirectionOnly: json['myDirectionOnly'] as bool? ?? true,
       floatingDisplay: json['floatingDisplay'] as bool? ?? false,
       backgroundMode: json['backgroundMode'] as bool? ?? true,
-      lightMode: json['lightMode'] as bool? ?? false,
+      themeMode: parseThemeChoice(json['themeMode'] as String?, json['lightMode'] as bool?),
+      powerSaver: json['powerSaver'] as bool? ?? false,
     );
   }
 }
@@ -194,8 +216,14 @@ class SettingsStore extends ChangeNotifier {
     await _persist();
   }
 
-  Future<void> setLightMode(bool v) async {
-    _value = _value.copyWith(lightMode: v);
+  Future<void> setThemeMode(ThemeChoice v) async {
+    _value = _value.copyWith(themeMode: v);
+    notifyListeners();
+    await _persist();
+  }
+
+  Future<void> setPowerSaver(bool v) async {
+    _value = _value.copyWith(powerSaver: v);
     notifyListeners();
     await _persist();
   }

@@ -35,10 +35,12 @@ class _RoadGuardAppState extends State<RoadGuardApp> with WidgetsBindingObserver
   late final SettingsStore _settings;
   late final CameraRepository _repo;
   late final DriveService _service;
+  Brightness _platform = Brightness.dark;
 
   @override
   void initState() {
     super.initState();
+    _platform = WidgetsBinding.instance.platformDispatcher.platformBrightness;
     WidgetsBinding.instance.addObserver(this);
     _state = DriveState();
     _settings = SettingsStore();
@@ -50,6 +52,13 @@ class _RoadGuardAppState extends State<RoadGuardApp> with WidgetsBindingObserver
       startCallback: startCallback,
     );
     FlutterForegroundTask.addTaskDataCallback(_service.onTaskData);
+  }
+
+  @override
+  void didChangePlatformBrightness() {
+    setState(() {
+      _platform = WidgetsBinding.instance.platformDispatcher.platformBrightness;
+    });
   }
 
   @override
@@ -72,7 +81,7 @@ class _RoadGuardAppState extends State<RoadGuardApp> with WidgetsBindingObserver
     return ListenableBuilder(
       listenable: _settings,
       builder: (context, _) {
-        final light = _settings.value.lightMode;
+        final light = appearanceIsLight(_settings.value.themeMode, _platform);
         applySystemOverlay(light: light);
         return MaterialApp(
           title: 'RoadguardTW',
