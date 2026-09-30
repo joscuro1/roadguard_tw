@@ -6,7 +6,8 @@ import '../models/camera.dart';
 import '../settings/app_settings.dart';
 
 const aheadDeg = 50.0;
-const headingMatchDeg = 80.0;
+const oppositeSkipDeg = 45.0;
+const directionMinKmh = 12.0;
 const passBehindDeg = 100.0;
 const voiceApproachM = 500.0;
 const voiceReminderM = 200.0;
@@ -68,16 +69,30 @@ int gpsBarsFromAccuracy(double? accuracyM) {
   return 1;
 }
 
-bool _headingMatches(double deviceHeading, Camera cam, bool myDirectionOnly) {
-  if (cam.heading == null) return true;
-  final a = smallestAngle(deviceHeading, cam.heading!);
-  if (a <= headingMatchDeg) return true;
-  if (!myDirectionOnly &&
-      cam.bidir &&
-      smallestAngle(deviceHeading, (cam.heading! + 180) % 360) <= headingMatchDeg) {
-    return true;
-  }
-  return false;
+/// Official 拍攝方向. Null means stay silent (opposite within ±45°).
+/// 雙向 / empty heading alerts both ways. Below 12 km/h the filter is not applied.
+String? directionFire({
+  required double? gpsHeading,
+  required double speedKmh,
+  required Camera cam,
+}) {
+  if (cam.bidir || cam.heading == null) return 'bidirectional';
+  if (speedKmh < directionMinKmh) return 'low_speed_skip';
+  if (gpsHeading == null) return 'low_speed_skip';
+  final opposite = (cam.heading! + 180) % 360;
+  if (smallestAngle(gpsHeading, opposite) <= oppositeSkipDeg) return null;
+  return 'match';
+}
+
+String fileDirectOf(Camera cam) {
+  if (cam.direct.isNotEmpty) return cam.direct;
+  if (cam.bidir || cam.heading == null) return 'both';
+  final h = cam.heading!;
+  if (smallestAngle(h, 0) <= 22) return 'N';
+  if (smallestAngle(h, 90) <= 22) return 'E';
+  if (smallestAngle(h, 180) <= 22) return 'S';
+  if (smallestAngle(h, 270) <= 22) return 'W';
+  return h.round().toString();
 }
 
 bool _isAhead(double? deviceHeading, double toCamera) {
@@ -96,28 +111,56 @@ bool _onMyRoad(double distM, double angleDeg) {
 bool _isJunction(Camera cam) =>
     cam.resolvedKind == CameraKind.junction || cam.source == CameraSource.redlight100856;
 
-String _voiceCopy(double distanceM, int? limit, {required bool junction}) {
+String _voiceCopy(double distanceM, int? limit, Camera cam) {
+  if (cam.zonePoint) return cam.voiceZh ?? '前方區間測速';
   final d = (distanceM / 10).round() * 10;
   final clamped = d < 10 ? 10 : d;
-  final label = junction ? 'Junction camera' : 'Speed camera';
+  final label = _isJunction(cam) ? 'Junction camera' : 'Speed camera';
   var s = '$label ahead, $clamped meters';
   if (limit != null) s += ', limit $limit';
   return s;
 }
 
-String _reminderCopy(double distanceM, int? limit, {required bool junction}) {
+String _reminderCopy(double distanceM, int? limit, Camera cam) {
+  if (cam.zonePoint) return cam.voiceZh ?? '前方區間測速';
   final d = (distanceM / 10).round() * 10;
   final clamped = d < 10 ? 10 : d;
-  final label = junction ? 'Junction camera' : 'Speed camera';
+  final label = _isJunction(cam) ? 'Junction camera' : 'Speed camera';
   var s = '$label, $clamped meters';
   if (limit != null) s += ', limit $limit';
   return s;
 }
 
+/// 鳳鼻: if a fixed pole is also in range, the HUD keeps one strip. Both stay in the DB.
+List<Camera> collapseFengbiStrip(List<Camera> cams) {
+  Camera? section;
+  for (final cam in cams) {
+    if (cam.id == 'hsz-sse-2') section = cam;
+  }
+  if (section == null) return cams;
+  final cluster = (section.dedupeM ?? 250).toDouble();
+  return [
+    for (final cam in cams)
+      if (cam.id == section.id ||
+          cam.zonePoint ||
+          haversineM(cam.lat, cam.lng, section.lat, section.lng) > cluster)
+        cam,
+  ];
+}
+
 class AlertResult {
-  const AlertResult({required this.view, required this.voice});
+  const AlertResult({
+    required this.view,
+    required this.voice,
+    this.firedBecause,
+    this.fileDirect,
+    this.gpsHeading,
+  });
   final AlertViewState view;
   final VoiceEvent? voice;
+  final String? firedBecause;
+  final String? fileDirect;
+  final double? gpsHeading;
 }
 
 AlertResult evaluateAlert({
@@ -127,9 +170,10 @@ AlertResult evaluateAlert({
   required AlertMemory memory,
 }) {
   final radius = settings.alertDistanceM.toDouble();
-  Camera? bestCam;
-  double bestDist = 0;
-  var bestLow = false;
+  final eligible = <Camera>[];
+  final distOf = <String, double>{};
+  final lowOf = <String, bool>{};
+  final whyOf = <String, String>{};
 
   for (final cam in nearby) {
     if (!cameraAllowed(cam, settings.vehicleMode, settings.elevatedOnly)) continue;
@@ -148,11 +192,25 @@ AlertResult evaluateAlert({
     final angle = fix.heading == null ? 180.0 : smallestAngle(fix.heading!, toCam);
     if (!_isAhead(fix.heading, toCam)) continue;
     if (!_onMyRoad(dist, angle)) continue;
-    if (fix.heading != null && !_headingMatches(fix.heading!, cam, settings.myDirectionOnly)) continue;
+    final why = directionFire(gpsHeading: fix.heading, speedKmh: fix.speedKmh, cam: cam);
+    if (why == null) continue;
+    eligible.add(cam);
+    distOf[cam.id] = dist;
+    lowOf[cam.id] = fix.heading == null;
+    whyOf[cam.id] = why;
+  }
+
+  Camera? bestCam;
+  double bestDist = 0;
+  var bestLow = false;
+  String? bestWhy;
+  for (final cam in collapseFengbiStrip(eligible)) {
+    final dist = distOf[cam.id] ?? 0;
     if (bestCam == null || dist < bestDist) {
       bestCam = cam;
       bestDist = dist;
-      bestLow = fix.heading == null;
+      bestLow = lowOf[cam.id] ?? false;
+      bestWhy = whyOf[cam.id];
     }
   }
 
@@ -204,12 +262,12 @@ AlertResult evaluateAlert({
       if (dist <= approachLine && rec.approachAt == null) {
         final last = rec.reminderAt ?? 0;
         if (now - last > cooldownMs) {
-          voice = VoiceEvent(kind: 'approach', text: _voiceCopy(dist, cam.limitKph, junction: _isJunction(cam)), cameraId: cam.id);
+          voice = VoiceEvent(kind: 'approach', text: _voiceCopy(dist, cam.limitKph, cam), cameraId: cam.id);
           rec.approachAt = now;
           memory.spoken[cam.id] = rec;
         }
       } else if (dist <= voiceReminderM && rec.approachAt != null && rec.reminderAt == null) {
-        voice = VoiceEvent(kind: 'reminder', text: _reminderCopy(dist, cam.limitKph, junction: _isJunction(cam)), cameraId: cam.id);
+        voice = VoiceEvent(kind: 'reminder', text: _reminderCopy(dist, cam.limitKph, cam), cameraId: cam.id);
         rec.reminderAt = now;
         memory.spoken[cam.id] = rec;
       }
@@ -244,5 +302,8 @@ AlertResult evaluateAlert({
       pulseOver: pulseOver,
     ),
     voice: voice,
+    firedBecause: bestWhy,
+    fileDirect: bestCam == null ? null : fileDirectOf(bestCam),
+    gpsHeading: bestCam == null ? null : fix.heading,
   );
 }

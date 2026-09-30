@@ -15,6 +15,11 @@ class Camera {
     required this.source,
     required this.updatedAt,
     this.kind,
+    this.zonePoint = false,
+    this.hudLabel,
+    this.voiceZh,
+    this.dedupeM,
+    this.direct = '',
   });
 
   final String id;
@@ -28,6 +33,13 @@ class Camera {
   final CameraSource source;
   final String updatedAt;
   final CameraKind? kind;
+  /// Official average-zone pin. One coordinate, not a corridor.
+  final bool zonePoint;
+  final String? hudLabel;
+  final String? voiceZh;
+  final int? dedupeM;
+  /// Official 拍攝方向 token from the file (N, S, both, 北上, …).
+  final String direct;
 
   CameraKind get resolvedKind {
     if (kind != null) return kind!;
@@ -59,6 +71,11 @@ class Camera {
       source: source,
       updatedAt: json['updated_at'] as String? ?? '',
       kind: parseKind(typeRaw, source),
+      zonePoint: json['point_type'] == 'AVERAGE_ZONE_POINT' || json['type'] == 'AVERAGE_ZONE_POINT',
+      hudLabel: json['hud_label'] as String? ?? json['hud_label_zh'] as String?,
+      voiceZh: json['voice_zh'] as String?,
+      dedupeM: (json['dedupe_m'] as num?)?.toInt(),
+      direct: directToken(json['heading']),
     );
   }
 
@@ -140,6 +157,11 @@ class Camera {
       case CameraKind.fixed:
         return 'fixed';
     }
+  }
+
+  static String directToken(dynamic raw) {
+    if (raw == null || raw is num) return '';
+    return raw.toString();
   }
 
   static double? headingToDeg(dynamic raw) {

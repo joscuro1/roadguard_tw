@@ -359,6 +359,9 @@ class DriveService {
             aheadM: view.distanceM ?? 0,
             calls: calls,
             atMs: now,
+            fileDirect: result.fileDirect ?? '',
+            gpsHeading: result.gpsHeading,
+            firedBecause: result.firedBecause ?? '',
           ));
         }
       }

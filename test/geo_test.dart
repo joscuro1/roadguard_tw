@@ -212,41 +212,89 @@ void main() {
     expect(result.view.camera, isNull);
   });
 
-  test('my direction only ignores opposite bidir poles', () {
-    const cam = Camera(
-      id: 'opp',
-      lat: 24.802,
-      lng: 120.96,
-      heading: 180,
+  test('雙向 alerts both ways; one-way opposite stays silent', () {
+    const both = Camera(
+      id: 'both',
+      lat: 24.84,
+      lng: 121.01,
+      heading: null,
       bidir: true,
+      direct: 'both',
       limitKph: 50,
-      road: '測試路南下',
+      road: '測試路雙向',
       city: '新竹市',
       source: CameraSource.npa7320,
       updatedAt: '2026-08-31',
     );
-    const fix = GpsFix(
-      lat: 24.8,
-      lng: 120.96,
+    const northOnly = Camera(
+      id: 'tai1-n',
+      lat: 24.84,
+      lng: 121.01,
+      heading: 0,
+      bidir: false,
+      direct: 'N',
+      limitKph: 60,
+      road: '台1 竹北 北上',
+      city: '新竹縣',
+      source: CameraSource.npa7320,
+      updatedAt: '2026-08-31',
+    );
+    final southbound = GpsFix(
+      lat: 24.842,
+      lng: 121.01,
+      speedKmh: 48,
+      heading: 180,
+      accuracyM: 8,
+      timestamp: 1,
+    );
+    final northbound = GpsFix(
+      lat: 24.838,
+      lng: 121.01,
       speedKmh: 48,
       heading: 0,
       accuracyM: 8,
       timestamp: 1,
     );
-    final off = evaluateAlert(
-      fix: fix,
-      nearby: [cam],
-      settings: const AppSettings(myDirectionOnly: false),
+    final bothWay = evaluateAlert(
+      fix: southbound,
+      nearby: [both],
+      settings: const AppSettings(),
       memory: AlertMemory(),
     );
-    expect(off.view.camera?.id, 'opp');
-    final on = evaluateAlert(
-      fix: fix,
-      nearby: [cam],
-      settings: const AppSettings(myDirectionOnly: true),
+    expect(bothWay.view.camera?.id, 'both');
+    expect(bothWay.firedBecause, 'bidirectional');
+    final silent = evaluateAlert(
+      fix: southbound,
+      nearby: [northOnly],
+      settings: const AppSettings(),
       memory: AlertMemory(),
     );
-    expect(on.view.camera, isNull);
+    expect(silent.view.camera, isNull);
+    expect(silent.firedBecause, isNull);
+    final strip = evaluateAlert(
+      fix: northbound,
+      nearby: [northOnly],
+      settings: const AppSettings(),
+      memory: AlertMemory(),
+    );
+    expect(strip.view.camera?.id, 'tai1-n');
+    expect(strip.firedBecause, 'match');
+    expect(strip.fileDirect, 'N');
+    final slow = evaluateAlert(
+      fix: GpsFix(
+        lat: 24.842,
+        lng: 121.01,
+        speedKmh: 8,
+        heading: 180,
+        accuracyM: 8,
+        timestamp: 1,
+      ),
+      nearby: [northOnly],
+      settings: const AppSettings(),
+      memory: AlertMemory(),
+    );
+    expect(slow.view.camera?.id, 'tai1-n');
+    expect(slow.firedBecause, 'low_speed_skip');
   });
 
   test('a camera still ahead is kept, and one you passed is dropped', () {

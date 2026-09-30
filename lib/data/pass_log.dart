@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../models/camera.dart';
+import 'geo.dart';
 
 const passStopMs = 3000;
 
@@ -17,6 +18,12 @@ class PassEntry {
     required this.limitKph,
     required this.aheadM,
     required this.calls,
+    this.check = 'unsure',
+    this.tripId = '',
+    this.fileDirect = '',
+    this.gpsHeading,
+    this.firedBecause = '',
+    this.note = '',
   });
 
   final String cameraId;
@@ -27,8 +34,18 @@ class PassEntry {
   final int? limitKph;
   final int aheadM;
   final int calls;
+  /// 有桿 seen, 沒看到 missed, 不確定 unsure. A miss does not delete the row.
+  final String check;
+  final String tripId;
+  /// Official 拍攝方向 token.
+  final String fileDirect;
+  final double? gpsHeading;
+  /// match | bidirectional | low_speed_skip
+  final String firedBecause;
+  /// 反向 when a wrong-way beep is marked 沒看到.
+  final String note;
 
-  PassEntry copyWith({int? calls}) => PassEntry(
+  PassEntry copyWith({int? calls, String? check, String? note}) => PassEntry(
         cameraId: cameraId,
         rideId: rideId,
         atMs: atMs,
@@ -37,6 +54,12 @@ class PassEntry {
         limitKph: limitKph,
         aheadM: aheadM,
         calls: calls ?? this.calls,
+        check: check ?? this.check,
+        tripId: tripId,
+        fileDirect: fileDirect,
+        gpsHeading: gpsHeading,
+        firedBecause: firedBecause,
+        note: note ?? this.note,
       );
 
   Map<String, dynamic> toJson() => {
@@ -48,6 +71,12 @@ class PassEntry {
         'limitKph': limitKph,
         'aheadM': aheadM,
         'calls': calls,
+        'check': check,
+        'tripId': tripId,
+        'file_direct': fileDirect,
+        'gps_heading': gpsHeading,
+        'fired_because': firedBecause,
+        'note': note,
       };
 
   factory PassEntry.fromJson(Map<String, dynamic> json) => PassEntry(
@@ -59,6 +88,12 @@ class PassEntry {
         limitKph: (json['limitKph'] as num?)?.toInt(),
         aheadM: (json['aheadM'] as num?)?.toInt() ?? 0,
         calls: (json['calls'] as num?)?.toInt() == 2 ? 2 : 1,
+        check: json['check'] as String? ?? 'unsure',
+        tripId: json['tripId'] as String? ?? json['rideId'] as String? ?? '',
+        fileDirect: json['file_direct'] as String? ?? '',
+        gpsHeading: (json['gps_heading'] as num?)?.toDouble(),
+        firedBecause: json['fired_because'] as String? ?? '',
+        note: json['note'] as String? ?? '',
       );
 }
 
@@ -107,7 +142,11 @@ String passLine(PassEntry row, {required bool thisRide}) {
   final limit = row.limitKph == null ? 'Limit —' : 'Limit ${row.limitKph}';
   final calls = row.calls == 2 ? 'Called twice' : 'Called once';
   final when = passClock(row.atMs, thisRide: thisRide);
-  return '$when · ${row.name} · ${passTypeEn(row.typeLabel)} · $limit · ${row.aheadM}m ahead · $calls';
+  final gps = row.gpsHeading == null ? '—' : '${row.gpsHeading!.round()}°';
+  final why = row.firedBecause.isEmpty ? '' : ' · ${row.firedBecause}';
+  final file = row.fileDirect.isEmpty ? '' : ' · file_direct ${row.fileDirect} · gps_heading $gps$why';
+  final note = row.note.isEmpty ? '' : ' · ${row.note}';
+  return '$when · ${row.name} · ${passTypeEn(row.typeLabel)} · $limit · ${row.aheadM}m ahead · $calls$file$note';
 }
 
 class PassLog extends ChangeNotifier {
@@ -137,6 +176,11 @@ class PassLog extends ChangeNotifier {
     required int aheadM,
     required int calls,
     required int atMs,
+    String check = 'unsure',
+    String tripId = '',
+    String fileDirect = '',
+    double? gpsHeading,
+    String firedBecause = '',
   }) async {
     final i = entries.indexWhere((e) => e.rideId == rideId && e.cameraId == cameraId);
     if (i >= 0) {
@@ -154,6 +198,11 @@ class PassLog extends ChangeNotifier {
           limitKph: limitKph,
           aheadM: aheadM,
           calls: calls <= 1 ? 1 : 2,
+          check: check,
+          tripId: tripId.isEmpty ? rideId : tripId,
+          fileDirect: fileDirect,
+          gpsHeading: gpsHeading,
+          firedBecause: firedBecause,
         ),
       );
       if (entries.length > 80) entries.removeRange(80, entries.length);
@@ -164,4 +213,28 @@ class PassLog extends ChangeNotifier {
       await prefs.setString(_key, jsonEncode(entries.map((e) => e.toJson()).toList()));
     } catch (_) {}
   }
+
+  Future<void> setCheck(PassEntry row, String check) async {
+    final i = entries.indexWhere((e) => e.rideId == row.rideId && e.cameraId == row.cameraId && e.atMs == row.atMs);
+    if (i < 0) return;
+    entries[i] = entries[i].copyWith(check: check, note: _wrongWayNote(entries[i], check));
+    notifyListeners();
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString(_key, jsonEncode(entries.map((e) => e.toJson()).toList()));
+    } catch (_) {}
+  }
+}
+
+bool _wrongWay(PassEntry row) {
+  if (row.firedBecause == 'bidirectional') return false;
+  if (row.gpsHeading == null) return false;
+  final file = Camera.headingToDeg(row.fileDirect);
+  if (file == null) return false;
+  return smallestAngle(row.gpsHeading!, (file + 180) % 360) <= 45;
+}
+
+String _wrongWayNote(PassEntry row, String check) {
+  if (check == 'missed' && _wrongWay(row)) return '反向';
+  return '';
 }
