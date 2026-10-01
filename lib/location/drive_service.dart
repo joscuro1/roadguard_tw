@@ -351,7 +351,7 @@ class DriveService {
         if (cam != null) {
           final calls = result.voice!.kind == 'reminder' ? 2 : 1;
           unawaited(passes.note(
-            rideId: rideId,
+            rideId: trips.openRideId ?? rideId,
             cameraId: cam.id,
             name: (cam.road == null || cam.road!.isEmpty) ? 'Camera' : cam.road!,
             typeLabel: passTypeLabel(cam),
@@ -374,6 +374,7 @@ class DriveService {
   void _armStallWatch() {
     _stallTimer ??= Timer.periodic(const Duration(milliseconds: 400), (_) {
       if (!running) return;
+      trips.tick(DateTime.now().millisecondsSinceEpoch);
       if (state.speedKmh <= 0) return;
       if (DateTime.now().difference(_lastApplied).inMilliseconds < gpsStallMs) return;
       final pos = _lastPos;

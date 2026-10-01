@@ -76,12 +76,11 @@ class _TripCardData {
 }
 
 List<_TripCardData> _cards(DriveService service) {
-  final ids = <String>[service.rideId];
+  final ids = <String>[];
+  final open = service.trips.openRideId;
+  if (open != null) ids.add(open);
   for (final trip in service.trips.trips) {
     if (!ids.contains(trip.rideId)) ids.add(trip.rideId);
-  }
-  for (final pass in service.passes.entries) {
-    if (!ids.contains(pass.rideId)) ids.add(pass.rideId);
   }
   return [
     for (final id in ids) _card(service, id),
@@ -106,7 +105,7 @@ _TripCardData _card(DriveService service, String rideId) {
     if (last > ended) ended = last;
   }
   final minutes = started > 0 && ended > started ? ((ended - started) / 60000).round() : 0;
-  final current = rideId == service.rideId;
+  final current = rideId == service.trips.openRideId;
   return _TripCardData(
     rideId: rideId,
     title: current ? 'This ride' : _dayLabel(started),
