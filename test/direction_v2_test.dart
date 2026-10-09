@@ -104,6 +104,40 @@ void main() {
     expect(result.view.limitKph, 40);
   });
 
+  test('A4 竹北 光明六路東二段 #124 alerts eastbound only', () {
+    final cam = _cam(
+      id: 'npa7320-124',
+      lat: 24.81272,
+      lng: 121.03502,
+      heading: 90,
+      cone: 60,
+      direct: '西往東',
+      limit: 50,
+      sourceRow: 124,
+    );
+    final east = _ride([cam], 24.81272, 121.0330, 90);
+    expect(east.view.camera?.id, cam.id);
+    expect(east.firedBecause, 'match');
+    final west = _ride([cam], 24.81272, 121.0370, 270);
+    expect(west.view.camera, isNull);
+  });
+
+  test('新竹市 武陵路 #797 and 台68 #798 are one alert', () {
+    final a = _cam(id: 'npa7320-797', lat: 24.817877, lng: 120.96524, heading: 180, cone: 60, direct: '北向南', limit: 50, sourceRow: 797, clusterId: '7320-C08');
+    final b = _cam(id: 'npa7320-798', lat: 24.817825, lng: 120.96534, heading: 180, cone: 60, direct: '北向南', limit: 40, sourceRow: 798, clusterId: '7320-C08');
+    final result = _ride([a, b], 24.8196, 120.96524, 180);
+    expect(result.view.camera?.id, b.id);
+  });
+
+  test('園區一路 #774/#775 is one alert per travel direction', () {
+    final eastbound = _cam(id: 'npa7320-774', lat: 24.784254, lng: 121.006836, heading: 90, cone: 60, direct: '往東', limit: 50, sourceRow: 774);
+    final westbound = _cam(id: 'npa7320-775', lat: 24.784254, lng: 121.006836, heading: 270, cone: 60, direct: '往西', limit: 50, sourceRow: 775);
+    final goingEast = _ride([eastbound, westbound], 24.784254, 121.0048, 90);
+    expect(goingEast.view.camera?.id, eastbound.id);
+    final goingWest = _ride([eastbound, westbound], 24.784254, 121.0089, 270);
+    expect(goingWest.view.camera?.id, westbound.id);
+  });
+
   test('ambiguous direction alerts both ways and notes the pass', () {
     final cam = _cam(
       id: 'amb',
