@@ -16,6 +16,7 @@ Camera _cam({
   String card = '',
   List<String> reasons = const [],
   int? sourceRow,
+  String clusterId = '',
 }) {
   return Camera(
     id: id,
@@ -34,6 +35,7 @@ Camera _cam({
     cardSource: card,
     reasonCodes: reasons,
     sourceRow: sourceRow,
+    clusterId: clusterId,
   );
 }
 
@@ -88,10 +90,18 @@ void main() {
   });
 
   test('台3 111.8 and 113.5 are one strip', () {
-    final a = _cam(id: 'npa7320-241', lat: 24.52958, lng: 120.916466, heading: 180, cone: 60, direct: '北向南', sourceRow: 241);
-    final b = _cam(id: 'npa7320-242', lat: 24.52958, lng: 120.916466, heading: 180, cone: 60, direct: '北向南', sourceRow: 242);
+    final a = _cam(id: 'npa7320-241', lat: 24.52958, lng: 120.916466, heading: 180, cone: 60, direct: '北向南', sourceRow: 241, clusterId: '7320-C02');
+    final b = _cam(id: 'npa7320-242', lat: 24.52958, lng: 120.916466, heading: 180, cone: 60, direct: '北向南', sourceRow: 242, clusterId: '7320-C02');
     final result = _ride([a, b], 24.5315, 120.916466, 180);
     expect(result.view.camera?.id, a.id);
+  });
+
+  test('collapsed slow-lane pole supplies the lower limit', () {
+    final fast = _cam(id: 'npa7320-987', lat: 22.510351, lng: 120.3628, heading: 0, cone: 60, direct: '南向北', limit: 50, sourceRow: 987, clusterId: '7320-C11');
+    final slow = _cam(id: 'npa7320-988', lat: 22.510414, lng: 120.36288, heading: 0, cone: 60, direct: '南向北', limit: 40, sourceRow: 988, clusterId: '7320-C11');
+    final result = _ride([fast, slow], 22.5084, 120.3628, 0);
+    expect(result.view.camera?.id, slow.id);
+    expect(result.view.limitKph, 40);
   });
 
   test('ambiguous direction alerts both ways and notes the pass', () {

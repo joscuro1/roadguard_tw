@@ -142,38 +142,28 @@ String _reminderCopy(double distanceM, int? limit, Camera cam) {
   return s;
 }
 
-/// Same-direction poles within 30 m are one strip. The lower limit that is
-/// still in this list (vehicle filter already applied) wins. Opposite
-/// directions stay separate. This is not the 鳳鼻 250 m rule.
-List<Camera> collapseSameDirection(List<Camera> cams) {
-  final drop = <String>{};
-  for (var i = 0; i < cams.length; i++) {
-    for (var j = i + 1; j < cams.length; j++) {
-      final a = cams[i];
-      final b = cams[j];
-      if (a.zonePoint || b.zonePoint) continue;
-      if (drop.contains(a.id) || drop.contains(b.id)) continue;
-      if (haversineM(a.lat, a.lng, b.lat, b.lng) > 30) continue;
-      if (!_sameWay(a, b)) continue;
-      drop.add(_dupLoser(a, b).id);
+/// Gate clusters become one strip after the vehicle filter. Lowest limit that
+/// is still allowed wins. Opposite-direction pairs are not in these clusters.
+/// This is not the 鳳鼻 250 m rule.
+List<Camera> collapseClusters(List<Camera> cams) {
+  final solo = <Camera>[];
+  final groups = <String, List<Camera>>{};
+  for (final cam in cams) {
+    if (cam.clusterId.isEmpty) {
+      solo.add(cam);
+    } else {
+      groups.putIfAbsent(cam.clusterId, () => []).add(cam);
     }
   }
-  if (drop.isEmpty) return cams;
-  return [for (final cam in cams) if (!drop.contains(cam.id)) cam];
-}
-
-bool _sameWay(Camera a, Camera b) {
-  if (a.heading != null && b.heading != null) {
-    return smallestAngle(a.heading!, b.heading!) <= 20;
+  for (final group in groups.values) {
+    group.sort((a, b) {
+      final limit = (a.limitKph ?? 10000).compareTo(b.limitKph ?? 10000);
+      if (limit != 0) return limit;
+      return (a.sourceRow ?? 0).compareTo(b.sourceRow ?? 0);
+    });
+    solo.add(group.first);
   }
-  return a.bidir && b.bidir && a.direct.isNotEmpty && a.direct == b.direct;
-}
-
-Camera _dupLoser(Camera a, Camera b) {
-  final limitA = a.limitKph ?? 10000;
-  final limitB = b.limitKph ?? 10000;
-  if (limitA != limitB) return limitA < limitB ? b : a;
-  return (a.sourceRow ?? 0) <= (b.sourceRow ?? 0) ? b : a;
+  return solo;
 }
 List<Camera> collapseFengbiStrip(List<Camera> cams) {
   Camera? section;
@@ -247,7 +237,7 @@ AlertResult evaluateAlert({
   double bestDist = 0;
   var bestLow = false;
   String? bestWhy;
-  for (final cam in collapseFengbiStrip(collapseSameDirection(eligible))) {
+  for (final cam in collapseFengbiStrip(collapseClusters(eligible))) {
     final dist = distOf[cam.id] ?? 0;
     if (bestCam == null || dist < bestDist) {
       bestCam = cam;

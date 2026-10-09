@@ -63,7 +63,8 @@ class CameraRepository {
     final pad = (radiusM + 80) * _degPerM;
     final out = <Camera>[];
     for (final cam in _cameras) {
-      if (!cam.hudVisible) continue;
+      if (cam.excludeFromHud) continue;
+      if (!cam.hudVisible && cam.clusterId.isEmpty) continue;
       if ((cam.lat - lat).abs() > pad) continue;
       if ((cam.lng - lng).abs() > pad * 1.2) continue;
       if (haversineM(lat, lng, cam.lat, cam.lng) <= radiusM + 80) {

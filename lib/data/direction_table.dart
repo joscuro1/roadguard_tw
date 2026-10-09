@@ -1,48 +1,45 @@
 import '../models/camera.dart';
 
 class _Rule {
-  const _Rule(this.pattern, this.exact, this.cls, this.heading, this.cone);
-  final String pattern;
-  final bool exact;
+  const _Rule(this.cls, this.heading, this.cone);
   final String cls;
   final double? heading;
   final double? cone;
 }
 
-/// Official 拍攝方向 table. Replacing the CSV retargets alerts without a code change.
+/// Official direction_table_v2.csv. Exact match after trim. Unknown text alerts both ways.
 class DirectionTable {
-  DirectionTable(this._rules);
-  final List<_Rule> _rules;
+  DirectionTable(this._byDirect);
+  final Map<String, _Rule> _byDirect;
+
+  static const _ambiguous = _Rule('AMBIGUOUS', null, null);
 
   static DirectionTable parse(String csv) {
-    final rules = <_Rule>[];
+    final byDirect = <String, _Rule>{};
     final lines = csv.split(RegExp(r'\r?\n'));
     for (var i = 1; i < lines.length; i++) {
-      final line = lines[i].trim();
-      if (line.isEmpty) continue;
+      final line = lines[i];
+      if (line.trim().isEmpty) continue;
       final parts = line.split(',');
       if (parts.length < 3) continue;
-      rules.add(_Rule(
-        parts[0],
-        parts[1] == 'exact',
-        parts[2],
-        parts.length > 3 && parts[3].isNotEmpty ? double.tryParse(parts[3]) : null,
-        parts.length > 4 && parts[4].isNotEmpty ? double.tryParse(parts[4]) : null,
-      ));
+      final key = parts[0].trim();
+      if (key.isEmpty || key == 'direct_raw') continue;
+      final cls = parts[1].trim();
+      final heading = parts.length > 2 && parts[2].trim().isNotEmpty ? double.tryParse(parts[2].trim()) : null;
+      final cone = parts.length > 3 && parts[3].trim().isNotEmpty ? double.tryParse(parts[3].trim()) : null;
+      byDirect[key] = _Rule(cls, cls == 'HEADING' ? heading : null, cls == 'HEADING' ? cone : null);
     }
-    return DirectionTable(rules);
+    return DirectionTable(byDirect);
   }
 
   Camera apply(Camera cam) {
-    if (cam.zonePoint || cam.direct.isEmpty) return cam;
-    final rule = _match(cam.direct);
-    if (rule == null) return cam;
-    final heading = rule.cls == 'HEADING' ? rule.heading : null;
+    if (cam.zonePoint) return cam;
+    final rule = _byDirect[cam.direct.trim()] ?? _ambiguous;
     return Camera(
       id: cam.id,
       lat: cam.lat,
       lng: cam.lng,
-      heading: heading,
+      heading: rule.heading,
       bidir: rule.cls == 'BOTH' || rule.cls == 'AMBIGUOUS',
       limitKph: cam.limitKph,
       road: cam.road,
@@ -63,24 +60,9 @@ class DirectionTable {
       sourceRow: cam.sourceRow,
       cardSource: cam.cardSource,
       ambiguous: rule.cls == 'AMBIGUOUS',
+      clusterId: cam.clusterId,
+      excludeFromHud: cam.excludeFromHud,
+      coordFlag: cam.coordFlag,
     );
-  }
-
-  _Rule? _match(String direct) {
-    final text = direct.trim();
-    if (text.contains('區間')) {
-      return const _Rule('區間', false, 'AMBIGUOUS', null, null);
-    }
-    if (text.contains('南向') && text.contains('北向') && text.contains(RegExp(r'\d'))) {
-      return const _Rule('limit', false, 'AMBIGUOUS', null, null);
-    }
-    for (final rule in _rules) {
-      if (rule.exact) {
-        if (text == rule.pattern) return rule;
-      } else if (text.contains(rule.pattern)) {
-        return rule;
-      }
-    }
-    return null;
   }
 }

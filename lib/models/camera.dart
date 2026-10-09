@@ -28,6 +28,9 @@ class Camera {
     this.sourceRow,
     this.cardSource = '',
     this.ambiguous = false,
+    this.clusterId = '',
+    this.excludeFromHud = false,
+    this.coordFlag = false,
   });
 
   final String id;
@@ -58,6 +61,12 @@ class Camera {
   final String cardSource;
   /// 南向 / 北向 / 往地名 / 區間: alert both ways and note the pass log.
   final bool ambiguous;
+  /// Gate cluster. Collapsed members share an id and become one strip.
+  final String clusterId;
+  /// OUT_OF_TAIWAN / BROKEN_NUMBER. Kept in the file, never alerted.
+  final bool excludeFromHud;
+  /// FLAG rows. Parked Pass log only: 座標待查.
+  final bool coordFlag;
 
   CameraKind get resolvedKind {
     if (kind != null) return kind!;
@@ -108,6 +117,9 @@ class Camera {
       sourceRow: (json['source_row'] as num?)?.toInt(),
       cardSource: json['card_source'] as String? ?? '',
       ambiguous: cls == 'AMBIGUOUS',
+      clusterId: json['cluster_id'] as String? ?? '',
+      excludeFromHud: json['exclude_from_hud'] as bool? ?? false,
+      coordFlag: json['coord_flag'] as bool? ?? false,
     );
   }
 
@@ -197,8 +209,8 @@ class Camera {
 
   String get passNote {
     final bits = <String>[];
-    if (cardSource == '臺中市 83881') bits.add(cardSource);
     if (ambiguous) bits.add('方向未明，雙向提醒');
+    if (coordFlag) bits.add('座標待查');
     if (reasonCodes.contains('COUNTY_POSITION_CONFLICT_83881')) {
       bits.add('COUNTY_POSITION_CONFLICT_83881');
     }
