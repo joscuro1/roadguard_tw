@@ -6,7 +6,6 @@ import '../models/camera.dart';
 import '../settings/app_settings.dart';
 
 const aheadDeg = 50.0;
-const oppositeSkipDeg = 45.0;
 const directionMinKmh = 12.0;
 const passBehindDeg = 100.0;
 const voiceApproachM = 500.0;
@@ -69,19 +68,31 @@ int gpsBarsFromAccuracy(double? accuracyM) {
   return 1;
 }
 
-/// Official 拍攝方向. Null means stay silent (opposite within ±45°).
-/// 雙向 / empty heading alerts both ways. Below 12 km/h the filter is not applied.
+/// Official 拍攝方向 from direction_table_v2.
+/// HEADING alerts only inside the cone (±60° cardinal, ±45° diagonal).
+/// BOTH and AMBIGUOUS alert both ways. Below 12 km/h the cone is not applied.
 String? directionFire({
   required double? gpsHeading,
   required double speedKmh,
   required Camera cam,
 }) {
+  if (cam.ambiguous) {
+    if (speedKmh < directionMinKmh || gpsHeading == null) return 'low_speed_skip';
+    return 'ambiguous';
+  }
   if (cam.bidir || cam.heading == null) return 'bidirectional';
-  if (speedKmh < directionMinKmh) return 'low_speed_skip';
-  if (gpsHeading == null) return 'low_speed_skip';
-  final opposite = (cam.heading! + 180) % 360;
-  if (smallestAngle(gpsHeading, opposite) <= oppositeSkipDeg) return null;
-  return 'match';
+  if (speedKmh < directionMinKmh || gpsHeading == null) return 'low_speed_skip';
+  final cone = cam.coneDeg ?? _coneFor(cam.heading!);
+  if (smallestAngle(gpsHeading, cam.heading!) <= cone) return 'match';
+  return null;
+}
+
+double _coneFor(double heading) {
+  const diagonals = [45.0, 135.0, 225.0, 315.0];
+  for (final deg in diagonals) {
+    if (smallestAngle(heading, deg) <= 1) return 45;
+  }
+  return 60;
 }
 
 String fileDirectOf(Camera cam) {
@@ -131,7 +142,39 @@ String _reminderCopy(double distanceM, int? limit, Camera cam) {
   return s;
 }
 
-/// 鳳鼻: if a fixed pole is also in range, the HUD keeps one strip. Both stay in the DB.
+/// Same-direction poles within 30 m are one strip. The lower limit that is
+/// still in this list (vehicle filter already applied) wins. Opposite
+/// directions stay separate. This is not the 鳳鼻 250 m rule.
+List<Camera> collapseSameDirection(List<Camera> cams) {
+  final drop = <String>{};
+  for (var i = 0; i < cams.length; i++) {
+    for (var j = i + 1; j < cams.length; j++) {
+      final a = cams[i];
+      final b = cams[j];
+      if (a.zonePoint || b.zonePoint) continue;
+      if (drop.contains(a.id) || drop.contains(b.id)) continue;
+      if (haversineM(a.lat, a.lng, b.lat, b.lng) > 30) continue;
+      if (!_sameWay(a, b)) continue;
+      drop.add(_dupLoser(a, b).id);
+    }
+  }
+  if (drop.isEmpty) return cams;
+  return [for (final cam in cams) if (!drop.contains(cam.id)) cam];
+}
+
+bool _sameWay(Camera a, Camera b) {
+  if (a.heading != null && b.heading != null) {
+    return smallestAngle(a.heading!, b.heading!) <= 20;
+  }
+  return a.bidir && b.bidir && a.direct.isNotEmpty && a.direct == b.direct;
+}
+
+Camera _dupLoser(Camera a, Camera b) {
+  final limitA = a.limitKph ?? 10000;
+  final limitB = b.limitKph ?? 10000;
+  if (limitA != limitB) return limitA < limitB ? b : a;
+  return (a.sourceRow ?? 0) <= (b.sourceRow ?? 0) ? b : a;
+}
 List<Camera> collapseFengbiStrip(List<Camera> cams) {
   Camera? section;
   for (final cam in cams) {
@@ -204,7 +247,7 @@ AlertResult evaluateAlert({
   double bestDist = 0;
   var bestLow = false;
   String? bestWhy;
-  for (final cam in collapseFengbiStrip(eligible)) {
+  for (final cam in collapseFengbiStrip(collapseSameDirection(eligible))) {
     final dist = distOf[cam.id] ?? 0;
     if (bestCam == null || dist < bestDist) {
       bestCam = cam;

@@ -362,6 +362,7 @@ class DriveService {
             fileDirect: result.fileDirect ?? '',
             gpsHeading: result.gpsHeading,
             firedBecause: result.firedBecause ?? '',
+            note: cam.passNote,
           ));
         }
       }

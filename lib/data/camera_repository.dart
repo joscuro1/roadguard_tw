@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:flutter/services.dart';
 
 import '../models/camera.dart';
+import 'direction_table.dart';
 import 'geo.dart';
 
 const _degPerM = 1 / 111000;
@@ -37,6 +38,17 @@ class CameraRepository {
       updated = data['updated_at'] as String? ?? updated;
     }
     final cams = list.whereType<Map<String, dynamic>>().map(Camera.fromJson).toList();
+    try {
+      final table = DirectionTable.parse(
+        await rootBundle.loadString('app/src/main/assets/direction_table_v2.csv'),
+      );
+      for (var i = 0; i < cams.length; i++) {
+        cams[i] = table.apply(cams[i]);
+      }
+    } catch (_) {}
+    for (final pin in hsinchuZonePins) {
+      if (cams.every((cam) => cam.id != pin.id)) cams.add(pin);
+    }
     snapshot = CameraSnapshot(
       updatedAt: updated,
       credit: 'National Police Agency / Taoyuan City open data',
@@ -51,6 +63,7 @@ class CameraRepository {
     final pad = (radiusM + 80) * _degPerM;
     final out = <Camera>[];
     for (final cam in _cameras) {
+      if (!cam.hudVisible) continue;
       if ((cam.lat - lat).abs() > pad) continue;
       if ((cam.lng - lng).abs() > pad * 1.2) continue;
       if (haversineM(lat, lng, cam.lat, cam.lng) <= radiusM + 80) {
@@ -60,3 +73,38 @@ class CameraRepository {
     return out;
   }
 }
+
+/// Official 172950 rows. zones stay empty. Do not invent the other end.
+const hsinchuZonePins = <Camera>[
+  Camera(
+    id: 'hsz-sse-1',
+    lat: 24.703494,
+    lng: 121.047095,
+    heading: null,
+    bidir: true,
+    limitKph: 60,
+    road: '台3線 82.2K–84.3K',
+    city: '新竹縣',
+    source: CameraSource.npa7320,
+    updatedAt: '2026-09-26',
+    zonePoint: true,
+    hudLabel: '區間測速',
+    voiceZh: '前方區間測速',
+  ),
+  Camera(
+    id: 'hsz-sse-2',
+    lat: 24.877896,
+    lng: 120.954688,
+    heading: null,
+    bidir: true,
+    limitKph: 60,
+    road: '台15線 鳳鼻尾隧道 66.3K–69.5K',
+    city: '新竹縣',
+    source: CameraSource.npa7320,
+    updatedAt: '2026-09-26',
+    zonePoint: true,
+    hudLabel: '區間測速',
+    voiceZh: '前方區間測速',
+    dedupeM: 250,
+  ),
+];

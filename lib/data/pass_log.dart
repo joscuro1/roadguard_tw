@@ -181,6 +181,7 @@ class PassLog extends ChangeNotifier {
     String fileDirect = '',
     double? gpsHeading,
     String firedBecause = '',
+    String note = '',
   }) async {
     final i = entries.indexWhere((e) => e.rideId == rideId && e.cameraId == cameraId);
     if (i >= 0) {
@@ -203,6 +204,7 @@ class PassLog extends ChangeNotifier {
           fileDirect: fileDirect,
           gpsHeading: gpsHeading,
           firedBecause: firedBecause,
+          note: note,
         ),
       );
       if (entries.length > 80) entries.removeRange(80, entries.length);

@@ -1,4 +1,4 @@
-enum CameraSource { npa7320, freeway13940, redlight100856, user, tySpeed, override }
+enum CameraSource { npa7320, freeway13940, redlight100856, user, tySpeed, override, taichung83881 }
 
 enum CameraKind { fixed, freeway, junction }
 
@@ -20,6 +20,14 @@ class Camera {
     this.voiceZh,
     this.dedupeM,
     this.direct = '',
+    this.hudVisible = true,
+    this.reasonCodes = const [],
+    this.directionClass = '',
+    this.coneDeg,
+    this.sourceDataset = '',
+    this.sourceRow,
+    this.cardSource = '',
+    this.ambiguous = false,
   });
 
   final String id;
@@ -40,6 +48,16 @@ class Camera {
   final int? dedupeM;
   /// Official 拍攝方向 token from the file (N, S, both, 北上, …).
   final String direct;
+  /// False keeps the row in the database and off the speedometer.
+  final bool hudVisible;
+  final List<String> reasonCodes;
+  final String directionClass;
+  final double? coneDeg;
+  final String sourceDataset;
+  final int? sourceRow;
+  final String cardSource;
+  /// 南向 / 北向 / 往地名 / 區間: alert both ways and note the pass log.
+  final bool ambiguous;
 
   CameraKind get resolvedKind {
     if (kind != null) return kind!;
@@ -52,6 +70,7 @@ class Camera {
       case CameraSource.user:
       case CameraSource.tySpeed:
       case CameraSource.override:
+      case CameraSource.taichung83881:
         return CameraKind.fixed;
     }
   }
@@ -59,12 +78,17 @@ class Camera {
   factory Camera.fromJson(Map<String, dynamic> json) {
     final source = parseSource(json['source'] as String?);
     final typeRaw = json['kind'] as String? ?? json['type'] as String?;
+    final cls = json['direction_class'] as String? ?? '';
+    final headingDeg = json['heading_deg'];
+    final reasons = json['reason_codes'];
     return Camera(
       id: json['id'] as String,
       lat: (json['lat'] as num).toDouble(),
       lng: (json['lng'] as num).toDouble(),
-      heading: headingToDeg(json['heading']),
-      bidir: json['bidir'] as bool? ?? _bidirFromHeading(json['heading']),
+      heading: headingDeg is num ? headingDeg.toDouble() : headingToDeg(json['heading']),
+      bidir: cls == 'BOTH' ||
+          cls == 'AMBIGUOUS' ||
+          (json['bidir'] as bool? ?? _bidirFromHeading(json['heading'])),
       limitKph: (json['limit_kph'] as num?)?.round(),
       road: json['road'] as String? ?? json['name'] as String?,
       city: json['city'] as String?,
@@ -75,7 +99,15 @@ class Camera {
       hudLabel: json['hud_label'] as String? ?? json['hud_label_zh'] as String?,
       voiceZh: json['voice_zh'] as String?,
       dedupeM: (json['dedupe_m'] as num?)?.toInt(),
-      direct: directToken(json['heading']),
+      direct: json['direct'] as String? ?? directToken(json['heading']),
+      hudVisible: json['hud_visible'] as bool? ?? true,
+      reasonCodes: reasons is List ? reasons.map((e) => e.toString()).toList() : const [],
+      directionClass: cls,
+      coneDeg: (json['cone_deg'] as num?)?.toDouble(),
+      sourceDataset: json['source_dataset'] as String? ?? '',
+      sourceRow: (json['source_row'] as num?)?.toInt(),
+      cardSource: json['card_source'] as String? ?? '',
+      ambiguous: cls == 'AMBIGUOUS',
     );
   }
 
@@ -106,6 +138,8 @@ class Camera {
         return CameraSource.tySpeed;
       case 'override':
         return CameraSource.override;
+      case 'txg_83881':
+        return CameraSource.taichung83881;
       default:
         return CameraSource.npa7320;
     }
@@ -125,6 +159,8 @@ class Camera {
         return 'override';
       case CameraSource.npa7320:
         return 'npa_7320';
+      case CameraSource.taichung83881:
+        return 'txg_83881';
     }
   }
 
@@ -157,6 +193,16 @@ class Camera {
       case CameraKind.fixed:
         return 'fixed';
     }
+  }
+
+  String get passNote {
+    final bits = <String>[];
+    if (cardSource == '臺中市 83881') bits.add(cardSource);
+    if (ambiguous) bits.add('方向未明，雙向提醒');
+    if (reasonCodes.contains('COUNTY_POSITION_CONFLICT_83881')) {
+      bits.add('COUNTY_POSITION_CONFLICT_83881');
+    }
+    return bits.join(' · ');
   }
 
   static String directToken(dynamic raw) {
