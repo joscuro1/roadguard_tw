@@ -71,7 +71,7 @@ class _DriveScreenState extends State<DriveScreen> {
     if (enabled != _menuEnabled) setState(() => _menuEnabled = enabled);
   }
 
-  void _scheduleVehicleAsk(double speedKmh) {
+  void _scheduleVehicleAsk(num speedKmh) {
     if (_vehiclePrompt || speedKmh > 0) return;
     if (!service.settings.ready || service.settings.value.vehicleAsked) return;
     _vehiclePrompt = true;
