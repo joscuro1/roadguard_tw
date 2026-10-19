@@ -1,9 +1,9 @@
 import '../models/camera.dart';
 import '../settings/app_settings.dart';
 
-final _freewayRe = RegExp(r'國道|高速公路');
-final _expressRe = RegExp(r'快速道路|快速公路|西濱|台(?:61|62|64|65|66|68|72|74|76|78|82|84|86|88)(?:線)?');
-final _slowRe = RegExp(r'慢車道|機慢車');
+final _freewayRe = RegExp(r'國道');
+final _expressRe = RegExp(r'快速道路|快速公路');
+final _slowRe = RegExp(r'慢車道|外側|機慢車');
 final _fastLaneRe = RegExp(r'快車道');
 final _elevatedRe = RegExp(r'高架');
 final _underRe = RegExp(r'橋下|下橋處|高架道下|高架下');

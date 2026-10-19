@@ -52,6 +52,107 @@ void main() {
     expect(cameraAllowed(freeway, VehicleMode.full, true), isTrue);
   });
 
+  test('full alerts a freeway slow-lane pole and car stays silent', () {
+    final slowFreeway = _cam(
+      source: CameraSource.npa7320,
+      road: '國道一號北向 慢車道',
+    );
+    expect(cameraFlags(slowFreeway).freeway, isTrue);
+    expect(cameraFlags(slowFreeway).slowLane, isTrue);
+    expect(cameraAllowed(slowFreeway, VehicleMode.full, false), isTrue);
+    expect(cameraAllowed(slowFreeway, VehicleMode.car, false), isFalse);
+    expect(cameraAllowed(slowFreeway, VehicleMode.motorcycle, false), isFalse);
+  });
+
+  test('外側 is a slow lane and a bare route number is a normal pole', () {
+    final outer = _cam(source: CameraSource.npa7320, road: '外側車道');
+    final plain = _cam(source: CameraSource.npa7320, road: '台1線 固定桿');
+    expect(cameraFlags(outer).slowLane, isTrue);
+    expect(cameraAllowed(outer, VehicleMode.car, false), isFalse);
+    expect(cameraAllowed(outer, VehicleMode.full, false), isTrue);
+    expect(cameraFlags(plain).freeway, isFalse);
+    expect(cameraFlags(plain).expressway, isFalse);
+    expect(cameraFlags(plain).slowLane, isFalse);
+    expect(cameraAllowed(plain, VehicleMode.car, false), isTrue);
+  });
+
+  test('car alerts a normal pole in your direction and not the other way', () {
+    const cam = Camera(
+      id: 'tai1',
+      lat: 24.84,
+      lng: 121.01,
+      heading: 0,
+      bidir: false,
+      limitKph: 50,
+      road: '台1線中華路',
+      city: '新竹縣',
+      source: CameraSource.npa7320,
+      updatedAt: '2026-10-09',
+      direct: '南往北',
+      coneDeg: 60,
+    );
+    final toward = evaluateAlert(
+      fix: const GpsFix(
+        lat: 24.838,
+        lng: 121.01,
+        speedKmh: 50,
+        heading: 0,
+        accuracyM: 8,
+        timestamp: 70000,
+      ),
+      nearby: [cam],
+      settings: const AppSettings(vehicleMode: VehicleMode.car, vehicleAsked: true),
+      memory: AlertMemory(),
+    );
+    expect(toward.view.camera?.id, 'tai1');
+    final opposite = evaluateAlert(
+      fix: const GpsFix(
+        lat: 24.842,
+        lng: 121.01,
+        speedKmh: 50,
+        heading: 180,
+        accuracyM: 8,
+        timestamp: 70000,
+      ),
+      nearby: [cam],
+      settings: const AppSettings(vehicleMode: VehicleMode.car, vehicleAsked: true),
+      memory: AlertMemory(),
+    );
+    expect(opposite.view.camera, isNull);
+  });
+
+  test('a mode change does not drop the alert already showing', () {
+    final slow = _cam(source: CameraSource.npa7320, road: '國道一號 慢車道');
+    final memory = AlertMemory()..approachId = slow.id;
+    final result = evaluateAlert(
+      fix: const GpsFix(
+        lat: 24.998,
+        lng: 121.3,
+        speedKmh: 50,
+        heading: 0,
+        accuracyM: 8,
+        timestamp: 70000,
+      ),
+      nearby: [
+        Camera(
+          id: slow.id,
+          lat: 25.0,
+          lng: 121.3,
+          heading: null,
+          bidir: true,
+          limitKph: 40,
+          road: slow.road,
+          city: null,
+          source: CameraSource.npa7320,
+          updatedAt: '2026-10-09',
+        ),
+      ],
+      settings: const AppSettings(vehicleMode: VehicleMode.car, vehicleAsked: true),
+      memory: memory,
+    );
+    expect(result.view.camera?.id, slow.id);
+  });
+
   test('junction voice says junction camera, speed poles stay speed camera', () {
     const camLat = 25.037337;
     const camLng = 121.296171;

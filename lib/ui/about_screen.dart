@@ -4,7 +4,7 @@ import 'package:google_fonts/google_fonts.dart';
 import '../location/drive_service.dart';
 import 'theme.dart';
 
-const appVersion = '1.3.15';
+const appVersion = '1.3.16';
 
 const _datasets = ['NPA 7320', 'NPA 13940', '臺中市 83881'];
 
@@ -96,6 +96,7 @@ class AboutScreen extends StatelessWidget {
                 Text('Version $appVersion', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: Rg.text)),
                 const SizedBox(height: 6),
                 Text(
+                  '1.3.16 vehicle modes. Full keeps every pole. Car skips slow lanes. Motorcycle skips 國道.\n'
                   '1.3.15 data fix. Bad rows stay in the file and off the speedometer.\n'
                   'Taichung 83881 poles that 7320 missed are added. One strip still.\n'
                   'One-way cameras alert only within the direction cone, from 12 km/h.\n'

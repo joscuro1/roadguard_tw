@@ -30,6 +30,7 @@ class _DriveScreenState extends State<DriveScreen> {
   bool _menuOpen = false;
   bool _passOpen = false;
   bool _tripOpen = false;
+  bool _vehiclePrompt = false;
 
   @override
   void initState() {
@@ -70,6 +71,49 @@ class _DriveScreenState extends State<DriveScreen> {
     if (enabled != _menuEnabled) setState(() => _menuEnabled = enabled);
   }
 
+  void _scheduleVehicleAsk(double speedKmh) {
+    if (_vehiclePrompt || speedKmh > 0) return;
+    if (!service.settings.ready || service.settings.value.vehicleAsked) return;
+    _vehiclePrompt = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) unawaited(_askVehicle());
+    });
+  }
+
+  Future<void> _askVehicle() async {
+    if (!mounted || service.state.speedKmh > 0 || service.settings.value.vehicleAsked) {
+      _vehiclePrompt = false;
+      return;
+    }
+    final picked = await showDialog<VehicleMode>(
+      context: context,
+      barrierDismissible: false,
+      builder: (context) {
+        return AlertDialog(
+          backgroundColor: Rg.elevated,
+          title: const Text('Which vehicle?'),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              for (final mode in VehicleMode.values)
+                ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  title: Text(vehicleLabels[mode] ?? mode.name),
+                  subtitle: Text(_vehicleHint(mode), style: TextStyle(color: Rg.muted, fontSize: 12)),
+                  onTap: () => Navigator.pop(context, mode),
+                ),
+            ],
+          ),
+        );
+      },
+    );
+    if (!mounted || picked == null) {
+      _vehiclePrompt = false;
+      return;
+    }
+    await service.settings.setVehicleMode(picked);
+  }
+
   Future<void> _openTripLog() async {
     setState(() => _menuOpen = false);
     _tripOpen = true;
@@ -96,6 +140,7 @@ class _DriveScreenState extends State<DriveScreen> {
       listenable: Listenable.merge([service.state, service.settings]),
       builder: (context, _) {
         final d = service.state;
+        _scheduleVehicleAsk(d.speedKmh);
         return Scaffold(
           backgroundColor: Rg.phone,
           body: SafeArea(
@@ -126,7 +171,7 @@ class _DriveScreenState extends State<DriveScreen> {
                                 const SizedBox(height: 2),
                                 Text(
                                   d.cameraCount > 0
-                                      ? '${vehicleLabels[service.settings.value.vehicleMode] ?? 'Full'}${service.settings.value.elevatedOnly ? ' · elevated' : ''} · ${d.cameraCount} cameras'
+                                      ? '${d.cameraCount} cameras'
                                       : d.phase == DrivePhase.starting
                                           ? 'Detecting…'
                                           : 'Loading cameras…',
@@ -341,6 +386,19 @@ class _FloatChip extends StatelessWidget {
         ),
       ),
     );
+  }
+}
+
+String _vehicleHint(VehicleMode mode) {
+  switch (mode) {
+    case VehicleMode.full:
+      return 'Every official pole';
+    case VehicleMode.car:
+      return 'Skip slow-lane poles';
+    case VehicleMode.motorcycle:
+      return 'Skip freeway poles';
+    case VehicleMode.scooter:
+      return 'Skip freeway, expressway, and fast lane';
   }
 }
 

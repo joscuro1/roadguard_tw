@@ -41,7 +41,8 @@ class AppSettings {
     this.voiceVolume = 0.85,
     this.graceKmh = 0,
     this.keepScreenOn = true,
-    this.vehicleMode = VehicleMode.full,
+    this.vehicleMode = VehicleMode.motorcycle,
+    this.vehicleAsked = false,
     this.elevatedOnly = false,
     this.myDirectionOnly = true,
     this.floatingDisplay = false,
@@ -56,6 +57,8 @@ class AppSettings {
   final int graceKmh;
   final bool keepScreenOn;
   final VehicleMode vehicleMode;
+  /// False until the first-launch question, or until a saved mode exists.
+  final bool vehicleAsked;
   final bool elevatedOnly;
   final bool myDirectionOnly;
   final bool floatingDisplay;
@@ -71,6 +74,7 @@ class AppSettings {
     int? graceKmh,
     bool? keepScreenOn,
     VehicleMode? vehicleMode,
+    bool? vehicleAsked,
     bool? elevatedOnly,
     bool? myDirectionOnly,
     bool? floatingDisplay,
@@ -85,6 +89,7 @@ class AppSettings {
       graceKmh: graceKmh ?? this.graceKmh,
       keepScreenOn: keepScreenOn ?? this.keepScreenOn,
       vehicleMode: vehicleMode ?? this.vehicleMode,
+      vehicleAsked: vehicleAsked ?? this.vehicleAsked,
       elevatedOnly: elevatedOnly ?? this.elevatedOnly,
       myDirectionOnly: myDirectionOnly ?? this.myDirectionOnly,
       floatingDisplay: floatingDisplay ?? this.floatingDisplay,
@@ -101,6 +106,7 @@ class AppSettings {
         'graceKmh': graceKmh,
         'keepScreenOn': keepScreenOn,
         'vehicleMode': vehicleMode.name,
+        'vehicleAsked': vehicleAsked,
         'elevatedOnly': elevatedOnly,
         'myDirectionOnly': myDirectionOnly,
         'floatingDisplay': floatingDisplay,
@@ -112,13 +118,15 @@ class AppSettings {
   factory AppSettings.fromJson(Map<String, dynamic> json) {
     final dist = json['alertDistanceM'];
     final grace = json['graceKmh'];
+    final savedMode = json['vehicleMode'] as String?;
     return AppSettings(
       alertDistanceM: alertDistances.contains(dist) ? dist as int : 500,
       voiceEnabled: json['voiceEnabled'] as bool? ?? true,
       voiceVolume: ((json['voiceVolume'] as num?)?.toDouble() ?? 0.85).clamp(0, 1),
       graceKmh: graceOptions.contains(grace) ? grace as int : 0,
       keepScreenOn: json['keepScreenOn'] as bool? ?? true,
-      vehicleMode: parseVehicleMode(json['vehicleMode'] as String?),
+      vehicleMode: savedMode == null ? VehicleMode.motorcycle : parseVehicleMode(savedMode),
+      vehicleAsked: json['vehicleAsked'] as bool? ?? savedMode != null,
       elevatedOnly: json['elevatedOnly'] as bool? ?? false,
       myDirectionOnly: json['myDirectionOnly'] as bool? ?? true,
       floatingDisplay: json['floatingDisplay'] as bool? ?? false,
@@ -187,7 +195,7 @@ class SettingsStore extends ChangeNotifier {
   }
 
   Future<void> setVehicleMode(VehicleMode v) async {
-    _value = _value.copyWith(vehicleMode: v);
+    _value = _value.copyWith(vehicleMode: v, vehicleAsked: true);
     notifyListeners();
     await _persist();
   }

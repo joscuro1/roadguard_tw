@@ -25,7 +25,7 @@ class SettingsScreen extends StatelessWidget {
               icon: Icon(Icons.chevron_left, size: 28, color: Rg.subtle),
               onPressed: () => Navigator.pop(context),
             ),
-            title: Text('Settings  1.3.14', style: GoogleFonts.rajdhani(fontWeight: FontWeight.w700)),
+            title: Text('Settings  1.3.16', style: GoogleFonts.rajdhani(fontWeight: FontWeight.w700)),
           ),
           body: ListView(
             padding: const EdgeInsets.fromLTRB(20, 8, 20, 40),
@@ -420,7 +420,7 @@ class _VehicleGrid extends StatelessWidget {
     (VehicleMode.full, 'Full', 'Every official pole', Icons.directions_car, Icons.two_wheeler),
     (VehicleMode.car, 'Car', 'Skip slow-lane poles', Icons.directions_car, null),
     (VehicleMode.motorcycle, 'Motorcycle', 'Skip freeway 國道', Icons.sports_motorsports, null),
-    (VehicleMode.scooter, 'Scooter', 'Skip freeway & fast lane', Icons.two_wheeler, null),
+    (VehicleMode.scooter, 'Scooter', 'Skip freeway, expressway & fast lane', Icons.two_wheeler, null),
   ];
 
   @override

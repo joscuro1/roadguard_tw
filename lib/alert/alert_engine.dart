@@ -209,7 +209,8 @@ AlertResult evaluateAlert({
   final whyOf = <String, String>{};
 
   for (final cam in nearby) {
-    if (!cameraAllowed(cam, settings.vehicleMode, settings.elevatedOnly)) continue;
+    final latched = memory.approachId == cam.id;
+    if (!latched && !cameraAllowed(cam, settings.vehicleMode, settings.elevatedOnly)) continue;
     final dist = haversineM(fix.lat, fix.lng, cam.lat, cam.lng);
     if (dist > radius) {
       memory.passed.remove(cam.id);
