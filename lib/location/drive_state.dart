@@ -9,6 +9,7 @@ class DriveState extends ChangeNotifier {
   int speedKmh = 0;
   int gpsBars = 0;
   int? limitKph;
+  int? roadLimitKmh;
   int? distanceM;
   Camera? camera;
   bool lowConfidence = false;
@@ -39,6 +40,7 @@ class DriveState extends ChangeNotifier {
     required int speedKmh,
     required int gpsBars,
     required int? limitKph,
+    required int? roadLimitKmh,
     required int? distanceM,
     required Camera? camera,
     required bool lowConfidence,
@@ -51,6 +53,7 @@ class DriveState extends ChangeNotifier {
     this.speedKmh = speedKmh;
     this.gpsBars = gpsBars;
     this.limitKph = limitKph;
+    this.roadLimitKmh = roadLimitKmh;
     this.distanceM = distanceM;
     this.camera = camera;
     this.lowConfidence = lowConfidence;

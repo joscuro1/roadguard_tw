@@ -328,10 +328,15 @@ class _LocationCaption extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (d.camera == null || d.distanceM == null) {
-      return Text(
-        'No camera ahead',
-        textAlign: TextAlign.center,
-        style: GoogleFonts.notoSansTc(fontSize: 12, height: 1.35, color: Rg.muted),
+      return Column(
+        children: [
+          Text(
+            'No camera ahead',
+            textAlign: TextAlign.center,
+            style: GoogleFonts.notoSansTc(fontSize: 12, height: 1.35, color: Rg.muted),
+          ),
+          ..._roadLimit(d),
+        ],
       );
     }
     final road = d.camera!.road ?? 'Camera';
@@ -352,8 +357,21 @@ class _LocationCaption extends StatelessWidget {
             style: GoogleFonts.notoSansTc(fontSize: 11, height: 1.35, color: Rg.muted),
           ),
         ],
+        ..._roadLimit(d),
       ],
     );
+  }
+
+  List<Widget> _roadLimit(DriveState d) {
+    if (d.roadLimitKmh == null) return const <Widget>[];
+    return [
+      const SizedBox(height: 4),
+      Text(
+        '限 ${d.roadLimitKmh}',
+        textAlign: TextAlign.center,
+        style: GoogleFonts.notoSansTc(fontSize: 12, height: 1.2, color: Rg.subtle),
+      ),
+    ];
   }
 }
 

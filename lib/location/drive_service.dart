@@ -13,6 +13,8 @@ import '../alert/voice_alerts.dart';
 import '../data/camera_repository.dart';
 import '../data/geo.dart';
 import '../data/pass_log.dart';
+import '../data/road_limit.dart';
+import '../data/road_limit_repository.dart';
 import '../data/trip_log.dart';
 import '../models/camera.dart';
 import '../settings/app_settings.dart';
@@ -40,6 +42,8 @@ class DriveService {
 
   bool running = false;
   StreamSubscription<Position>? _gpsSub;
+  final RoadLimitRepository roads = RoadLimitRepository();
+  final RoadLimitMemory _roadMemory = RoadLimitMemory();
   AlertMemory _memory = AlertMemory();
   Position? _lastPos;
   double? _lastLat;
@@ -60,6 +64,7 @@ class DriveService {
   Future<void> start() async {
     if (running && state.phase == DrivePhase.live) return;
     await repository.ensureLoaded();
+    await roads.ensureLoaded();
     await settings.hydrate();
     await passes.load();
     await trips.load();
@@ -78,6 +83,7 @@ class DriveService {
 
     running = true;
     _memory = AlertMemory();
+    _roadMemory.reset();
     _lastPos = null;
     _lastLat = null;
     _lastLng = null;
@@ -321,10 +327,18 @@ class DriveService {
       memory: _memory,
     );
     final view = result.view;
+    final roadLimit = roads.index?.update(
+      _roadMemory,
+      lat: fix.lat,
+      lng: fix.lng,
+      heading: fix.heading,
+      speedKmh: fix.speedKmh,
+    );
     state.applyFix(
       speedKmh: view.speedKmh,
       gpsBars: view.gpsBars,
       limitKph: view.limitKph,
+      roadLimitKmh: roadLimit,
       distanceM: view.distanceM,
       camera: view.camera,
       lowConfidence: view.lowConfidence,
