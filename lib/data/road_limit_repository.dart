@@ -1,19 +1,20 @@
-import 'dart:convert';
-
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 
 import 'road_limit.dart';
 
 class RoadLimitRepository {
   RoadLimitIndex? index;
+  Future<void>? _loading;
 
-  Future<void> ensureLoaded() async {
-    if (index != null) return;
+  Future<void> ensureLoaded() {
+    return _loading ??= _load();
+  }
+
+  Future<void> _load() async {
     try {
-      final raw = await rootBundle.loadString('app/src/main/assets/road_limits.json');
-      final decoded = jsonDecode(raw);
-      final list = decoded is Map<String, dynamic> ? decoded['signs'] as List<dynamic>? : null;
-      final signs = (list ?? const []).whereType<Map<String, dynamic>>().map(RoadSign.fromJson).toList();
+      final raw = await rootBundle.loadString('app/src/main/assets/road_limits.txt');
+      final signs = await compute(parseRoadLimitText, raw);
       index = RoadLimitIndex(signs);
     } catch (_) {
       index = RoadLimitIndex(const []);

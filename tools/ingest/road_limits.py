@@ -456,6 +456,39 @@ def main():
         dest.parent.mkdir(parents=True, exist_ok=True)
         dest.write_text(text, encoding="utf-8")
         print(dest, dest.stat().st_size)
+    txt = runtime_text(signs)
+    txt_path = Path("/tmp/rg/app/src/main/assets/road_limits.txt")
+    txt_path.write_text(txt, encoding="utf-8")
+    print(txt_path, txt_path.stat().st_size)
+
+
+def runtime_text(signs):
+    lines = ["#105021"]
+    for s in signs:
+        heading = "" if s["heading_deg"] is None else f"{s['heading_deg']:.1f}"
+
+        def clean(value):
+            return str(value).replace("\t", " ").replace("\n", " ").replace("\r", " ")
+
+        lines.append(
+            "\t".join(
+                [
+                    str(s["source_row"]),
+                    clean(s["route"]),
+                    clean(s["k_marker"]),
+                    f"{s['k']:.3f}",
+                    f"{s['lat']:.7f}",
+                    f"{s['lng']:.7f}",
+                    str(s["limit_kmh"]),
+                    clean(s["direction_raw"]),
+                    heading,
+                    "1" if s["bidir"] else "0",
+                    clean(s["survey_date"]),
+                    clean(s["status"]),
+                ]
+            )
+        )
+    return "\n".join(lines) + "\n"
 
 
 if __name__ == "__main__":

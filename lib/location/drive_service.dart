@@ -64,12 +64,13 @@ class DriveService {
   Future<void> start() async {
     if (running && state.phase == DrivePhase.live) return;
     await repository.ensureLoaded();
-    await roads.ensureLoaded();
+    state.setCameraCount(repository.size);
+    unawaited(roads.ensureLoaded());
     await settings.hydrate();
     await passes.load();
     await trips.load();
     await voice.warm();
-    state.setCameraCount(repository.size);
+    if (state.cameraCount == 0) state.setCameraCount(repository.size);
     state.setPhase(DrivePhase.starting, error: 'Getting location…');
 
     final ok = await _ensurePermissions();

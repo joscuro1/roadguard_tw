@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:math' as math;
 
 import 'geo.dart';
@@ -54,6 +55,41 @@ class RoadSign {
       status: json['status'] as String? ?? '',
     );
   }
+}
+
+/// Compact runtime table. One sign per line, tab-separated.
+/// Built so the phone does not json-decode a multi-megabyte file on the UI thread.
+@pragma('vm:entry-point')
+List<RoadSign> parseRoadLimitText(String raw) {
+  final out = <RoadSign>[];
+  for (final line in const LineSplitter().convert(raw)) {
+    if (line.isEmpty || line.startsWith('#')) continue;
+    final p = line.split('\t');
+    if (p.length < 12) continue;
+    final row = int.tryParse(p[0]);
+    final k = double.tryParse(p[3]);
+    final lat = double.tryParse(p[4]);
+    final lng = double.tryParse(p[5]);
+    final limit = int.tryParse(p[6]);
+    if (row == null || k == null || lat == null || lng == null || limit == null) continue;
+    out.add(RoadSign(
+      id: '105021-$row',
+      sourceDataset: '105021',
+      sourceRow: row,
+      route: p[1],
+      kMarker: p[2],
+      k: k,
+      lat: lat,
+      lng: lng,
+      limitKmh: limit,
+      directionRaw: p[7],
+      headingDeg: p[8].isEmpty ? null : double.tryParse(p[8]),
+      bidir: p[9] == '1',
+      surveyDate: p[10],
+      status: p[11],
+    ));
+  }
+  return out;
 }
 
 class RoadLimitMemory {

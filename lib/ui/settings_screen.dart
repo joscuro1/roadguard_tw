@@ -25,7 +25,7 @@ class SettingsScreen extends StatelessWidget {
               icon: Icon(Icons.chevron_left, size: 28, color: Rg.subtle),
               onPressed: () => Navigator.pop(context),
             ),
-            title: Text('Settings  1.3.17', style: GoogleFonts.rajdhani(fontWeight: FontWeight.w700)),
+            title: Text('Settings  1.3.18', style: GoogleFonts.rajdhani(fontWeight: FontWeight.w700)),
           ),
           body: ListView(
             padding: const EdgeInsets.fromLTRB(20, 8, 20, 40),
