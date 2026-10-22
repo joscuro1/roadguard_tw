@@ -176,7 +176,7 @@ class _DriveScreenState extends State<DriveScreen> {
                           IconButton(
                             tooltip: 'Close app',
                             visualDensity: VisualDensity.compact,
-                            onPressed: () => confirmShutdown(context, service),
+                            onPressed: () => unawaited(service.shutdown()),
                             icon: Icon(Icons.power_settings_new, color: Rg.subtle),
                           ),
                         ],

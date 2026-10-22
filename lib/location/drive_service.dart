@@ -1,7 +1,6 @@
 import 'dart:async';
 import 'dart:io';
 
-import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_foreground_task/flutter_foreground_task.dart';
 import 'package:geolocator/geolocator.dart';
@@ -498,11 +497,19 @@ class DriveService {
   }
 
   Future<void> shutdown() async {
-    await trips.flush();
-    await settings.setFloatingDisplay(false);
-    await stop();
-    await OverlayBridge.forceClose();
-    await SystemNavigator.pop();
+    running = false;
+    _stallTimer?.cancel();
+    _stallTimer = null;
+    // Do not wait on GPS, voice, or the foreground service. Those awaits
+    // were what left the power button looking dead.
+    unawaited(_stopGps());
+    unawaited(voice.silence());
+    unawaited(trips.flush());
+    unawaited(settings.setFloatingDisplay(false));
+    try {
+      await OverlayBridge.forceClose().timeout(const Duration(milliseconds: 1200));
+    } catch (_) {}
+    exit(0);
   }
 
   Future<void> onLifecycle(AppLifecycleState lifecycle) async {

@@ -95,8 +95,6 @@ class OverlayBridge {
 
   static Future<void> forceClose() async {
     try {
-      await setFloating(false);
-      await hide();
       await _ch.invokeMethod('forceClose');
     } catch (_) {}
   }
