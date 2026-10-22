@@ -41,6 +41,7 @@ class DriveService {
   final String rideId = DateTime.now().millisecondsSinceEpoch.toString();
 
   bool running = false;
+  bool _startInFlight = false;
   StreamSubscription<Position>? _gpsSub;
   final RoadLimitRepository roads = RoadLimitRepository();
   final RoadLimitMemory _roadMemory = RoadLimitMemory();
@@ -62,16 +63,34 @@ class DriveService {
   double _idleFor = 0;
 
   Future<void> start() async {
+    if (_startInFlight) return;
     if (running && state.phase == DrivePhase.live) return;
-    await repository.ensureLoaded();
+    _startInFlight = true;
+    try {
+      await _startBody();
+    } finally {
+      _startInFlight = false;
+    }
+  }
+
+  Future<void> _startBody() async {
+    // Paint the speedometer before any file or voice work. A stuck load must
+    // not leave the power button dead on "Loading cameras".
+    state.setPhase(DrivePhase.starting, error: 'Getting location…');
+    try {
+      await repository.ensureLoaded();
+    } catch (_) {}
     state.setCameraCount(repository.size);
     unawaited(roads.ensureLoaded());
-    await settings.hydrate();
-    await passes.load();
-    await trips.load();
-    await voice.warm();
-    if (state.cameraCount == 0) state.setCameraCount(repository.size);
-    state.setPhase(DrivePhase.starting, error: 'Getting location…');
+    unawaited(voice.warm());
+    try {
+      await settings.hydrate();
+      await passes.load();
+      await trips.load();
+    } catch (_) {}
+    if (state.phase != DrivePhase.live) {
+      state.setPhase(DrivePhase.starting, error: 'Getting location…');
+    }
 
     final ok = await _ensurePermissions();
     if (!ok) {

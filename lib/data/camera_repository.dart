@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 
 import '../models/camera.dart';
@@ -7,6 +8,9 @@ import 'direction_table.dart';
 import 'geo.dart';
 
 const _degPerM = 1 / 111000;
+
+@pragma('vm:entry-point')
+dynamic decodeAssetJson(String raw) => jsonDecode(raw);
 
 class CameraRepository {
   List<Camera> _cameras = [];
@@ -21,23 +25,31 @@ class CameraRepository {
   Future<void> ensureLoaded() async {
     if (_loaded) return;
     final raw = await rootBundle.loadString('app/src/main/assets/cameras.json');
-    final decoded = jsonDecode(raw);
+    final decoded = await compute(decodeAssetJson, raw);
     final List<dynamic> list;
     String updated = '2026-08-29';
-    if (decoded is List<dynamic>) {
+    if (decoded is List) {
       list = decoded;
       for (final item in list) {
-        if (item is Map<String, dynamic>) {
-          final u = item['updated_at'] as String?;
-          if (u != null && u.compareTo(updated) > 0) updated = u;
+        if (item is Map) {
+          final u = item['updated_at'];
+          if (u is String && u.compareTo(updated) > 0) updated = u;
         }
       }
-    } else {
-      final data = decoded as Map<String, dynamic>;
+    } else if (decoded is Map) {
+      final data = Map<String, dynamic>.from(decoded);
       list = data['cameras'] as List<dynamic>? ?? const [];
       updated = data['updated_at'] as String? ?? updated;
+    } else {
+      list = const [];
     }
-    final cams = list.whereType<Map<String, dynamic>>().map(Camera.fromJson).toList();
+    final cams = <Camera>[];
+    for (final item in list) {
+      if (item is! Map) continue;
+      try {
+        cams.add(Camera.fromJson(Map<String, dynamic>.from(item)));
+      } catch (_) {}
+    }
     try {
       final table = DirectionTable.parse(
         await rootBundle.loadString('app/src/main/assets/direction_table_v2.csv'),

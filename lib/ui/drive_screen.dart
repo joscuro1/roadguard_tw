@@ -30,7 +30,6 @@ class _DriveScreenState extends State<DriveScreen> {
   bool _menuOpen = false;
   bool _passOpen = false;
   bool _tripOpen = false;
-  bool _vehiclePrompt = false;
 
   @override
   void initState() {
@@ -71,49 +70,6 @@ class _DriveScreenState extends State<DriveScreen> {
     if (enabled != _menuEnabled) setState(() => _menuEnabled = enabled);
   }
 
-  void _scheduleVehicleAsk(num speedKmh) {
-    if (_vehiclePrompt || speedKmh > 0) return;
-    if (!service.settings.ready || service.settings.value.vehicleAsked) return;
-    _vehiclePrompt = true;
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) unawaited(_askVehicle());
-    });
-  }
-
-  Future<void> _askVehicle() async {
-    if (!mounted || service.state.speedKmh > 0 || service.settings.value.vehicleAsked) {
-      _vehiclePrompt = false;
-      return;
-    }
-    final picked = await showDialog<VehicleMode>(
-      context: context,
-      barrierDismissible: false,
-      builder: (context) {
-        return AlertDialog(
-          backgroundColor: Rg.elevated,
-          title: const Text('Which vehicle?'),
-          content: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              for (final mode in VehicleMode.values)
-                ListTile(
-                  contentPadding: EdgeInsets.zero,
-                  title: Text(vehicleLabels[mode] ?? mode.name),
-                  subtitle: Text(_vehicleHint(mode), style: TextStyle(color: Rg.muted, fontSize: 12)),
-                  onTap: () => Navigator.pop(context, mode),
-                ),
-            ],
-          ),
-        );
-      },
-    );
-    if (!mounted || picked == null) {
-      _vehiclePrompt = false;
-      return;
-    }
-    await service.settings.setVehicleMode(picked);
-  }
-
   Future<void> _openTripLog() async {
     setState(() => _menuOpen = false);
     _tripOpen = true;
@@ -140,7 +96,9 @@ class _DriveScreenState extends State<DriveScreen> {
       listenable: Listenable.merge([service.state, service.settings]),
       builder: (context, _) {
         final d = service.state;
-        _scheduleVehicleAsk(d.speedKmh);
+        final askVehicle = service.settings.ready &&
+            !service.settings.value.vehicleAsked &&
+            d.speedKmh <= 0;
         return Scaffold(
           backgroundColor: Rg.phone,
           body: SafeArea(
@@ -231,17 +189,28 @@ class _DriveScreenState extends State<DriveScreen> {
                       gpsBars: d.gpsBars,
                       pulseToken: d.pulseToken,
                     ),
-                    Padding(
-                      padding: const EdgeInsets.fromLTRB(24, 28, 24, 20),
-                      child: d.phase == DrivePhase.live
-                          ? _LocationCaption(d: d)
-                          : _StatusChip(
-                              phase: d.phase,
-                              error: d.error,
-                              onTap: () => service.start(),
-                            ),
+                    Expanded(
+                      child: SingleChildScrollView(
+                        padding: const EdgeInsets.fromLTRB(24, 28, 24, 20),
+                        child: Column(
+                          children: [
+                            d.phase == DrivePhase.live
+                                ? _LocationCaption(d: d)
+                                : _StatusChip(
+                                    phase: d.phase,
+                                    error: d.error,
+                                    onTap: () => service.start(),
+                                  ),
+                            if (askVehicle) ...[
+                              const SizedBox(height: 16),
+                              _VehicleAsk(
+                                onPick: (mode) => unawaited(service.settings.setVehicleMode(mode)),
+                              ),
+                            ],
+                          ],
+                        ),
+                      ),
                     ),
-                    const Spacer(),
                   ],
                 ),
                 if (_menuOpen && _menuEnabled) ...[
@@ -403,6 +372,61 @@ class _FloatChip extends StatelessWidget {
           ],
         ),
       ),
+    );
+  }
+}
+
+class _VehicleAsk extends StatelessWidget {
+  const _VehicleAsk({required this.onPick});
+  final ValueChanged<VehicleMode> onPick;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      children: [
+        Text(
+          'Which vehicle?',
+          style: GoogleFonts.rajdhani(fontSize: 16, fontWeight: FontWeight.w700, color: Rg.text),
+        ),
+        const SizedBox(height: 8),
+        for (final mode in VehicleMode.values)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 6),
+            child: Material(
+              color: Rg.elevated,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(10),
+                side: BorderSide(color: Rg.line),
+              ),
+              child: InkWell(
+                borderRadius: BorderRadius.circular(10),
+                onTap: () => onPick(mode),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              vehicleLabels[mode] ?? mode.name,
+                              style: GoogleFonts.rajdhani(fontSize: 15, fontWeight: FontWeight.w700, color: Rg.text),
+                            ),
+                            Text(
+                              _vehicleHint(mode),
+                              style: GoogleFonts.notoSansTc(fontSize: 11, height: 1.3, color: Rg.muted),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+      ],
     );
   }
 }
