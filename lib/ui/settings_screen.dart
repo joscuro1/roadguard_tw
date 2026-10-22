@@ -25,7 +25,7 @@ class SettingsScreen extends StatelessWidget {
               icon: Icon(Icons.chevron_left, size: 28, color: Rg.subtle),
               onPressed: () => Navigator.pop(context),
             ),
-            title: Text('Settings  1.3.21', style: GoogleFonts.rajdhani(fontWeight: FontWeight.w700)),
+            title: Text('Settings  1.3.22', style: GoogleFonts.rajdhani(fontWeight: FontWeight.w700)),
           ),
           body: ListView(
             padding: const EdgeInsets.fromLTRB(20, 8, 20, 40),
@@ -96,6 +96,9 @@ class SettingsScreen extends StatelessWidget {
                     ),
                 ],
               ),
+              const SizedBox(height: 20),
+              const _Label('HUD'),
+              _HudPicker(value: s.value.hudStyle, onChange: s.setHudStyle),
               const SizedBox(height: 20),
               const _Label('Display'),
               _Group(
@@ -407,6 +410,51 @@ class _Field extends StatelessWidget {
           child,
         ],
       ),
+    );
+  }
+}
+
+class _HudPicker extends StatelessWidget {
+  const _HudPicker({required this.value, required this.onChange});
+  final HudStyle value;
+  final ValueChanged<HudStyle> onChange;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        for (final item in const [
+          (HudStyle.gauge, 'Gauge', 'Dial speedometer'),
+          (HudStyle.numbers, 'Numbers', 'Big speed and bar'),
+        ])
+          Expanded(
+            child: Padding(
+              padding: EdgeInsets.only(left: item.$1 == HudStyle.numbers ? 8 : 0),
+              child: Material(
+                color: value == item.$1 ? Rg.phone : Rg.elevated,
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                child: InkWell(
+                  borderRadius: BorderRadius.circular(16),
+                  onTap: () => onChange(item.$1),
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(16),
+                      border: Border.all(color: value == item.$1 ? Rg.cyan : Rg.line),
+                    ),
+                    child: Column(
+                      children: [
+                        Text(item.$2, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
+                        const SizedBox(height: 2),
+                        Text(item.$3, textAlign: TextAlign.center, style: TextStyle(fontSize: 11, color: Rg.muted)),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+      ],
     );
   }
 }

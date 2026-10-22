@@ -4,7 +4,7 @@ import 'package:google_fonts/google_fonts.dart';
 import '../location/drive_service.dart';
 import 'theme.dart';
 
-const appVersion = '1.3.21';
+const appVersion = '1.3.22';
 
 const _datasets = ['NPA 7320', 'NPA 13940', '臺中市 83881', '公路局 105021'];
 
@@ -96,6 +96,7 @@ class AboutScreen extends StatelessWidget {
                 Text('Version $appVersion', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: Rg.text)),
                 const SizedBox(height: 6),
                 Text(
+                  '1.3.22 Settings can switch the HUD to the big speed number.\n'
                   '1.3.21 the power button asks before it quits.\n'
                   '1.3.20 the power button quits the app. It no longer waits on GPS.\n'
                   '1.3.19 the speedometer opens, and the power button stays usable. Vehicle choice sits under the gauge.\n'

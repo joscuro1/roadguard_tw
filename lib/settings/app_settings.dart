@@ -10,6 +10,12 @@ enum VehicleMode { full, car, motorcycle, scooter }
 
 enum ThemeChoice { system, light, dark }
 
+enum HudStyle { gauge, numbers }
+
+HudStyle parseHudStyle(String? raw) {
+  return raw == 'numbers' ? HudStyle.numbers : HudStyle.gauge;
+}
+
 ThemeChoice parseThemeChoice(String? raw, bool? legacyLight) {
   switch (raw) {
     case 'system':
@@ -48,6 +54,7 @@ class AppSettings {
     this.floatingDisplay = false,
     this.backgroundMode = true,
     this.themeMode = ThemeChoice.dark,
+    this.hudStyle = HudStyle.gauge,
     this.powerSaver = false,
   });
 
@@ -64,6 +71,8 @@ class AppSettings {
   final bool floatingDisplay;
   final bool backgroundMode;
   final ThemeChoice themeMode;
+  /// Gauge is the dial. Numbers is the big-speed HUD.
+  final HudStyle hudStyle;
   /// Slower GPS after a trip. Off by default. Never cuts GPS during a ride.
   final bool powerSaver;
 
@@ -80,6 +89,7 @@ class AppSettings {
     bool? floatingDisplay,
     bool? backgroundMode,
     ThemeChoice? themeMode,
+    HudStyle? hudStyle,
     bool? powerSaver,
   }) {
     return AppSettings(
@@ -95,6 +105,7 @@ class AppSettings {
       floatingDisplay: floatingDisplay ?? this.floatingDisplay,
       backgroundMode: backgroundMode ?? this.backgroundMode,
       themeMode: themeMode ?? this.themeMode,
+      hudStyle: hudStyle ?? this.hudStyle,
       powerSaver: powerSaver ?? this.powerSaver,
     );
   }
@@ -112,6 +123,7 @@ class AppSettings {
         'floatingDisplay': floatingDisplay,
         'backgroundMode': backgroundMode,
         'themeMode': themeMode.name,
+        'hudStyle': hudStyle.name,
         'powerSaver': powerSaver,
       };
 
@@ -132,6 +144,7 @@ class AppSettings {
       floatingDisplay: json['floatingDisplay'] as bool? ?? false,
       backgroundMode: json['backgroundMode'] as bool? ?? true,
       themeMode: parseThemeChoice(json['themeMode'] as String?, json['lightMode'] as bool?),
+      hudStyle: parseHudStyle(json['hudStyle'] as String?),
       powerSaver: json['powerSaver'] as bool? ?? false,
     );
   }
@@ -226,6 +239,12 @@ class SettingsStore extends ChangeNotifier {
 
   Future<void> setThemeMode(ThemeChoice v) async {
     _value = _value.copyWith(themeMode: v);
+    notifyListeners();
+    await _persist();
+  }
+
+  Future<void> setHudStyle(HudStyle v) async {
+    _value = _value.copyWith(hudStyle: v);
     notifyListeners();
     await _persist();
   }

@@ -11,6 +11,7 @@ import '../settings/app_settings.dart';
 import 'pass_log_screen.dart';
 import 'settings_screen.dart';
 import 'speed_gauge.dart';
+import 'digits_hud.dart';
 import 'theme.dart';
 import 'trip_log_screen.dart';
 
@@ -105,7 +106,38 @@ class _DriveScreenState extends State<DriveScreen> {
             child: Stack(
               clipBehavior: Clip.none,
               children: [
-                Column(
+                if (service.settings.value.hudStyle == HudStyle.numbers)
+                  DigitsHud(
+                    speedKmh: d.speedKmh,
+                    cameraCount: d.cameraCount,
+                    overLimit: d.overLimit,
+                    waiting: d.phase != DrivePhase.live,
+                    status: digitsStatus(
+                      live: d.phase == DrivePhase.live,
+                      error: d.error,
+                      road: d.camera?.road,
+                      lowConfidence: d.lowConfidence,
+                      hasCamera: d.camera != null && d.distanceM != null,
+                    ),
+                    limitLine: d.roadLimitKmh == null ? null : '限 ${d.roadLimitKmh}',
+                    menuEnabled: _menuEnabled,
+                    floatOn: service.settings.value.floatingDisplay,
+                    onSettings: () {
+                      Navigator.of(context).push(MaterialPageRoute(
+                        builder: (_) => SettingsScreen(service: service),
+                      ));
+                    },
+                    onFloat: () {
+                      unawaited(service.applyOverlaySetting(!service.settings.value.floatingDisplay));
+                    },
+                    onMore: () => setState(() => _menuOpen = !_menuOpen),
+                    onStop: () => unawaited(confirmShutdown(context, service)),
+                    ask: askVehicle
+                        ? _VehicleAsk(onPick: (mode) => unawaited(service.settings.setVehicleMode(mode)))
+                        : null,
+                  )
+                else
+                  Column(
                   children: [
                     Padding(
                       padding: const EdgeInsets.fromLTRB(12, 12, 0, 4),
@@ -221,8 +253,9 @@ class _DriveScreenState extends State<DriveScreen> {
                     ),
                   ),
                   Positioned(
-                    top: 52,
-                    right: 108,
+                    top: service.settings.value.hudStyle == HudStyle.numbers ? null : 52,
+                    bottom: service.settings.value.hudStyle == HudStyle.numbers ? 96 : null,
+                    right: service.settings.value.hudStyle == HudStyle.numbers ? 24 : 108,
                     child: _RideMenu(
                       onPass: () => _openPassLog(),
                       onTrip: () => _openTripLog(),
