@@ -25,7 +25,7 @@ class SettingsScreen extends StatelessWidget {
               icon: Icon(Icons.chevron_left, size: 28, color: Rg.subtle),
               onPressed: () => Navigator.pop(context),
             ),
-            title: Text('Settings  1.3.20', style: GoogleFonts.rajdhani(fontWeight: FontWeight.w700)),
+            title: Text('Settings  1.3.21', style: GoogleFonts.rajdhani(fontWeight: FontWeight.w700)),
           ),
           body: ListView(
             padding: const EdgeInsets.fromLTRB(20, 8, 20, 40),
@@ -521,6 +521,7 @@ class _Segmented extends StatelessWidget {
 Future<void> confirmShutdown(BuildContext context, DriveService service) async {
   final ok = await showDialog<bool>(
     context: context,
+    barrierDismissible: true,
     builder: (ctx) => AlertDialog(
       backgroundColor: Rg.elevated,
       title: Text('Close RoadGuard TW?', style: GoogleFonts.rajdhani(fontWeight: FontWeight.w700)),
