@@ -167,6 +167,14 @@ void main() {
     expect(lock.next(52, hasPath: false), 52);
   });
 
+  test('speed smoother ignores a few km/h of wobble', () {
+    final s = SpeedSmoother();
+    s.next(50, 1);
+    for (final raw in [53.0, 47.0, 52.0, 48.0, 54.0, 46.0]) {
+      expect(s.next(raw, 1), 50);
+    }
+  });
+
   test('speed smoother damps a 34 to 54 jump', () {
     final s = SpeedSmoother();
     s.next(34, 0.4);

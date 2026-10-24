@@ -12,8 +12,8 @@ const _maxSpeed = 200.0;
 const _tickStep = 20.0;
 const _minorStep = 10.0;
 const _sweep = 155.0;
-const _tauUp = 0.16;
-const _tauDown = 0.11;
+const _tauUp = 0.55;
+const _tauDown = 0.38;
 
 double _angleForSpeed(double speed) {
   final pct = (speed / _maxSpeed).clamp(0.0, 1.0);

@@ -81,12 +81,15 @@ double stabilizeSpeed(
 
 /// Follows speed without jumping. One GPS 0 while rolling barely moves the
 /// needle. A real brake or stop, which keeps coming, still catches up.
+/// A few km/h of Doppler noise does not change the number.
 class SpeedSmoother {
   double _v = 0;
+  double _shown = 0;
   int _crash = 0;
 
   void reset() {
     _v = 0;
+    _shown = 0;
     _crash = 0;
   }
 
@@ -95,19 +98,31 @@ class SpeedSmoother {
     final dt = dtSec <= 0.15 ? 0.15 : (dtSec > 1.2 ? 1.2 : dtSec);
     if (_v <= 0) {
       _v = rawKmh;
+      _shown = rawKmh;
       _crash = 0;
       return _v;
     }
     final crash = _v >= 15 && rawKmh <= _v * 0.45 && _v - rawKmh > 18;
     _crash = crash ? _crash + 1 : 0;
-    // First bad sample is almost ignored. A second one is a real change.
-    final perSec = crash && _crash == 1 ? 10.0 : (crash ? 80.0 : 32.0);
-    final step = perSec * dt;
-    var next = rawKmh;
-    if (next < _v - step) next = _v - step;
-    if (next > _v + step) next = _v + step;
-    _v = next < 1 ? 0 : next;
-    return _v;
+    if (crash) {
+      final perSec = _crash == 1 ? 10.0 : 80.0;
+      final step = perSec * dt;
+      var next = rawKmh;
+      if (next < _v - step) next = _v - step;
+      if (next > _v + step) next = _v + step;
+      _v = next < 1 ? 0 : next;
+    } else {
+      final gap = (rawKmh - _v).abs();
+      // Under 6 km/h is noise. A bigger gap is a real change and catches up.
+      final tau = gap >= 12 ? 0.45 : (gap >= 6 ? 0.9 : 2.4);
+      final k = 1 - math.exp(-dt / tau);
+      final next = _v + (rawKmh - _v) * k;
+      _v = next < 1 ? 0 : next;
+    }
+    if (_shown <= 0 || _v <= 0 || (_v - _shown).abs() >= 2) {
+      _shown = _v;
+    }
+    return _shown;
   }
 }
 
