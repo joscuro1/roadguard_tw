@@ -96,16 +96,7 @@ class DigitsHud extends StatelessWidget {
                         height: speedBox,
                         child: FittedBox(
                           fit: BoxFit.scaleDown,
-                          child: Text(
-                            '$speed',
-                            style: GoogleFonts.barlowSemiCondensed(
-                              fontWeight: FontWeight.w700,
-                              fontSize: 220,
-                              height: 0.85,
-                              letterSpacing: -4,
-                              color: overLimit ? _alert : _ink,
-                            ),
-                          ),
+                          child: _CalmNumber(speed: speed, color: overLimit ? _alert : _ink),
                         ),
                       ),
                   const SizedBox(height: 8),
@@ -168,6 +159,65 @@ class DigitsHud extends StatelessWidget {
             ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+class _CalmNumber extends StatefulWidget {
+  const _CalmNumber({required this.speed, required this.color});
+  final int speed;
+  final Color color;
+
+  @override
+  State<_CalmNumber> createState() => _CalmNumberState();
+}
+
+class _CalmNumberState extends State<_CalmNumber> {
+  late int _shown;
+  Timer? _timer;
+
+  @override
+  void initState() {
+    super.initState();
+    _shown = widget.speed;
+    _kick();
+  }
+
+  @override
+  void didUpdateWidget(covariant _CalmNumber old) {
+    super.didUpdateWidget(old);
+    if (old.speed != widget.speed) _kick();
+  }
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    super.dispose();
+  }
+
+  void _kick() {
+    _timer?.cancel();
+    if (_shown == widget.speed) return;
+    _timer = Timer.periodic(const Duration(milliseconds: 120), (_) {
+      if (!mounted || _shown == widget.speed) {
+        _timer?.cancel();
+        return;
+      }
+      setState(() => _shown += _shown == 0 ? widget.speed - _shown : (_shown < widget.speed ? 1 : -1));
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Text(
+      '$_shown',
+      style: GoogleFonts.barlowSemiCondensed(
+        fontWeight: FontWeight.w700,
+        fontSize: 220,
+        height: 0.85,
+        letterSpacing: -4,
+        color: widget.color,
       ),
     );
   }

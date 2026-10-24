@@ -178,17 +178,16 @@ void main() {
   test('speed smoother damps a 34 to 54 jump', () {
     final s = SpeedSmoother();
     s.next(34, 0.4);
-    final v = s.next(54, 0.4);
-    expect(v, greaterThan(34));
-    expect(v, lessThan(50));
+    expect(s.next(54, 0.4), 34);
+    expect(s.next(54, 0.4), 35);
+    expect(s.next(70, 0.4), 36);
   });
 
   test('smoother barely moves on one zero, then follows a real stop', () {
     final s = SpeedSmoother();
     s.next(50, 0.4);
-    expect(s.next(0, 0.4), greaterThan(45));
-    final second = s.next(0, 0.4);
-    expect(second, lessThan(20));
+    expect(s.next(0, 0.4), 50);
+    expect(s.next(0, 0.4), 0);
   });
 
   test('no heading means no camera ahead', () {

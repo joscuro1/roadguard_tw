@@ -79,49 +79,65 @@ double stabilizeSpeed(
   return speedKmh;
 }
 
-/// Follows speed without jumping. One GPS 0 while rolling barely moves the
-/// needle. A real brake or stop, which keeps coming, still catches up.
-/// A few km/h of Doppler noise does not change the number.
+/// The painted number never leaps. Noise under 4 km/h is ignored. A real
+/// change ticks one km/h per GPS fix. One false 0 is ignored. A stop that
+/// keeps coming drops the target to 0; the dial counts down.
 class SpeedSmoother {
-  double _v = 0;
   double _shown = 0;
   int _crash = 0;
+  int _dir = 0;
+  int _agree = 0;
 
   void reset() {
-    _v = 0;
     _shown = 0;
     _crash = 0;
+    _dir = 0;
+    _agree = 0;
   }
 
-  double next(double rawKmh, double dtSec) {
+  double next(double rawKmh, double _dtSec) {
     if (rawKmh.isNaN || rawKmh < 0) rawKmh = 0;
-    final dt = dtSec <= 0.15 ? 0.15 : (dtSec > 1.2 ? 1.2 : dtSec);
-    if (_v <= 0) {
-      _v = rawKmh;
-      _shown = rawKmh;
+    if (_shown <= 0) {
+      _shown = rawKmh >= 8 ? rawKmh.roundToDouble() : 0;
       _crash = 0;
-      return _v;
+      _dir = 0;
+      _agree = 0;
+      return _shown;
     }
-    final crash = _v >= 15 && rawKmh <= _v * 0.45 && _v - rawKmh > 18;
+    if (rawKmh < 1 && _shown < 12) {
+      _shown = 0;
+      _agree = 0;
+      return 0;
+    }
+
+    final crash = _shown >= 15 && rawKmh <= _shown * 0.45 && (_shown - rawKmh) > 18;
     _crash = crash ? _crash + 1 : 0;
+    if (crash && _crash == 1) {
+      _agree = 0;
+      return _shown;
+    }
     if (crash) {
-      final perSec = _crash == 1 ? 10.0 : 80.0;
-      final step = perSec * dt;
-      var next = rawKmh;
-      if (next < _v - step) next = _v - step;
-      if (next > _v + step) next = _v + step;
-      _v = next < 1 ? 0 : next;
+      _shown = 0;
+      _agree = 0;
+      return 0;
+    }
+
+    final delta = rawKmh - _shown;
+    if (delta.abs() < 4) {
+      _agree = 0;
+      _dir = 0;
+      return _shown;
+    }
+    final dir = delta > 0 ? 1 : -1;
+    if (_dir == dir) {
+      _agree += 1;
     } else {
-      final gap = (rawKmh - _v).abs();
-      // Under 6 km/h is noise. A bigger gap is a real change and catches up.
-      final tau = gap >= 12 ? 0.45 : (gap >= 6 ? 0.9 : 2.4);
-      final k = 1 - math.exp(-dt / tau);
-      final next = _v + (rawKmh - _v) * k;
-      _v = next < 1 ? 0 : next;
+      _dir = dir;
+      _agree = 1;
     }
-    if (_shown <= 0 || _v <= 0 || (_v - _shown).abs() >= 2) {
-      _shown = _v;
-    }
+    // Two fixes in a row, then one km/h. dt is unused for the size of the step
+    // so a 400 ms GPS fix cannot skip 47 → 58.
+    if (_agree >= 2) _shown += dir;
     return _shown;
   }
 }

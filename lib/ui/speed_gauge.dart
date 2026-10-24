@@ -84,6 +84,9 @@ class _SpeedGaugeState extends State<SpeedGauge> with SingleTickerProviderStateM
     final tau = target < _display ? _tauDown : _tauUp;
     final k = 1 - math.exp(-dt / tau);
     var next = _display + (target - _display) * k;
+    final maxStep = 8 * dt;
+    if (next > _display + maxStep) next = _display + maxStep;
+    if (next < _display - maxStep) next = _display - maxStep;
     if ((next - target).abs() < 0.04) next = target;
     if (next == _display) return;
     setState(() => _display = next);
