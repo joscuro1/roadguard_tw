@@ -110,6 +110,8 @@ def map_heading(raw: str) -> str:
         return "unknown"
     if any(tok in t for tok in ("雙向", "南北", "東西")):
         return "both"
+    if any(tok in t for tok in ("東北", "西北", "東南", "西南")):
+        return "unknown"  # diagonal: the app reads the exact bearing from `direct`
     if "北向南" in t or "北往南" in t:
         return "S"
     if "南向北" in t or "南往北" in t:
@@ -188,11 +190,13 @@ def map_row(row: dict, source: str, updated_at: str) -> dict | None:
         "lat": round(lat, 6),
         "lng": round(lng, 6),
         "heading": heading,
+        "direct": direction,
         "limit_kph": parse_limit(cell(row, LIMIT_KEYS)),
         "name": name,
         "city": cell(row, CITY_KEYS),
         "enforcement_tags": tags,
         "updated_at": updated_at,
+        **({"exclude_from_hud": True} if kind == "section" else {}),
     }
 
 
@@ -215,6 +219,41 @@ def add_cam(by_id: dict[str, dict], by_geo: dict[tuple, str], cam: dict) -> None
         by_id.pop(old_id, None)
     by_id[cid] = cam
     by_geo[geo] = cid
+
+
+def drop_freeway_dupes(by_id: dict[str, dict], radius_m: float = 40.0) -> int:
+    """Remove npa_13940 rows that sit on an existing pole from another source."""
+    import math
+
+    cell_deg = 0.0005
+    grid: dict[tuple[int, int], list[dict]] = {}
+    for cam in by_id.values():
+        if cam["source"] == "npa_13940":
+            continue
+        key = (int(cam["lat"] / cell_deg), int(cam["lng"] / cell_deg))
+        grid.setdefault(key, []).append(cam)
+    drop: list[str] = []
+    for cid, cam in by_id.items():
+        if cam["source"] != "npa_13940":
+            continue
+        ky, kx = int(cam["lat"] / cell_deg), int(cam["lng"] / cell_deg)
+        for dy in (-1, 0, 1):
+            for dx in (-1, 0, 1):
+                for other in grid.get((ky + dy, kx + dx), []):
+                    dlat = (other["lat"] - cam["lat"]) * 111000
+                    dlng = (other["lng"] - cam["lng"]) * 111000 * math.cos(math.radians(cam["lat"]))
+                    if math.hypot(dlat, dlng) <= radius_m:
+                        drop.append(cid)
+                        break
+                else:
+                    continue
+                break
+            else:
+                continue
+            break
+    for cid in drop:
+        by_id.pop(cid, None)
+    return len(drop)
 
 
 def main() -> None:
@@ -256,6 +295,8 @@ def main() -> None:
         cam.setdefault("id", camera_id("override", float(cam["lat"]), float(cam["lng"]), cam["heading"], ""))
         add_cam(by_id, by_geo, cam)
 
+    dropped = drop_freeway_dupes(by_id)
+    print(f"dropped {dropped} npa_13940 rows that duplicate an existing pole")
     cameras = sorted(by_id.values(), key=lambda c: (c["city"], c["name"], c["id"]))
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(json.dumps(cameras, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")

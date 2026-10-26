@@ -4,7 +4,7 @@ import 'package:google_fonts/google_fonts.dart';
 import '../location/drive_service.dart';
 import 'theme.dart';
 
-const appVersion = '1.3.25';
+const appVersion = '1.3.26';
 
 const _datasets = ['NPA 7320', 'NPA 13940', '臺中市 83881', '公路局 105021'];
 
@@ -96,6 +96,7 @@ class AboutScreen extends StatelessWidget {
                 Text('Version $appVersion', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: Rg.text)),
                 const SizedBox(height: 6),
                 Text(
+                  '1.3.26 one-way poles follow the official direction. Average-speed ranges stay off the HUD. A freeway row on the same pole is not a second alert.\n'
                   '1.3.25 official 7320 list of 24 Oct: three old sections off the HUD, two 中壢 poles added, renamed poles stay one alert.\n'
                   '1.3.24 the speed number ticks one km/h at a time instead of leaping.\n'
                   '1.3.23 the speed number holds still through GPS wobble.\n'

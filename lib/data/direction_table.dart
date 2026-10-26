@@ -32,9 +32,31 @@ class DirectionTable {
     return DirectionTable(byDirect);
   }
 
+  /// cameras.json written by map_cameras.py can carry only a compass token
+  /// (N / E / S / W / both) instead of the official 拍攝方向 text. Keep those
+  /// one-way instead of dropping them to "ambiguous" (alerts from every side).
+  _Rule _ruleFor(Camera cam) {
+    final key = cam.direct.trim();
+    final hit = _byDirect[key];
+    if (hit != null) return hit;
+    switch (key) {
+      case 'N':
+        return const _Rule('HEADING', 0, 60);
+      case 'E':
+        return const _Rule('HEADING', 90, 60);
+      case 'S':
+        return const _Rule('HEADING', 180, 60);
+      case 'W':
+        return const _Rule('HEADING', 270, 60);
+      case 'both':
+        return const _Rule('BOTH', null, null);
+    }
+    return _ambiguous;
+  }
+
   Camera apply(Camera cam) {
     if (cam.zonePoint) return cam;
-    final rule = _byDirect[cam.direct.trim()] ?? _ambiguous;
+    final rule = _ruleFor(cam);
     return Camera(
       id: cam.id,
       lat: cam.lat,
