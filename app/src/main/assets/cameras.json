@@ -28868,22 +28868,6 @@
     "updated_at": "2026-10-26"
   },
   {
-    "id": "npa7320-22.67670,120.32359,W",
-    "source": "npa_7320",
-    "type": "fixed",
-    "lat": 22.676704,
-    "lng": 120.32359,
-    "heading": "W",
-    "direct": "東向西",
-    "limit_kph": 50,
-    "name": "大中一路/鼎中路口",
-    "city": "高雄市",
-    "enforcement_tags": [
-      "speed"
-    ],
-    "updated_at": "2026-10-26"
-  },
-  {
     "id": "npa7320-22.68351,120.30761,W",
     "source": "npa_7320",
     "type": "fixed",
@@ -30259,5 +30243,37 @@
       "speed"
     ],
     "updated_at": "2026-10-26"
+  },
+  {
+    "id": "npa7320-22.88039,120.38439,E",
+    "source": "npa_7320",
+    "type": "fixed",
+    "lat": 22.880388,
+    "lng": 120.38439,
+    "heading": "E",
+    "direct": "西向東",
+    "limit_kph": 50,
+    "name": "田寮區月球路(台28線)/崇德路口",
+    "city": "高雄市",
+    "enforcement_tags": [
+      "speed"
+    ],
+    "updated_at": "2026-10-29"
+  },
+  {
+    "id": "npa7320-22.59082,120.34278,S",
+    "source": "npa_7320",
+    "type": "fixed",
+    "lat": 22.59082,
+    "lng": 120.34278,
+    "heading": "S",
+    "direct": "北向南",
+    "limit_kph": 50,
+    "name": "鳳山區鳳南一路與明學路口",
+    "city": "高雄市",
+    "enforcement_tags": [
+      "speed"
+    ],
+    "updated_at": "2026-10-29"
   }
 ]

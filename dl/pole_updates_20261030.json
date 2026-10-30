@@ -1,0 +1,38 @@
+[
+  {
+    "source": "npa_7320",
+    "source_date": "2026-10-29",
+    "name": "田寮區月球路(台28線)/崇德路口",
+    "city": "高雄市",
+    "lat": 22.880388,
+    "lng": 120.38439,
+    "direct": "西向東",
+    "limit_kph": 50,
+    "type": "fixed",
+    "change_type": "new"
+  },
+  {
+    "source": "npa_7320",
+    "source_date": "2026-10-29",
+    "name": "鳳山區鳳南一路與明學路口",
+    "city": "高雄市",
+    "lat": 22.59082,
+    "lng": 120.34278,
+    "direct": "北向南",
+    "limit_kph": 50,
+    "type": "fixed",
+    "change_type": "new"
+  },
+  {
+    "source": "npa_7320",
+    "source_date": "2026-10-29",
+    "name": "三民區大中一路/鼎中路口",
+    "city": "高雄市",
+    "lat": 22.676704,
+    "lng": 120.32359,
+    "direct": "東向西",
+    "limit_kph": 50,
+    "type": "fixed",
+    "change_type": "removed"
+  }
+]
