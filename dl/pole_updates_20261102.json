@@ -1,0 +1,30 @@
+[
+  {
+    "source": "7320",
+    "source_dataset": "7320",
+    "source_date": "2026-11-02",
+    "name": "臺9戊線9.92K(壽卡休憩亭)至3.94K森永區間測速",
+    "city": "臺東縣",
+    "lat": 22.254738,
+    "lng": 120.84108,
+    "direct": "雙向測速科技執法",
+    "limit_kph": 40,
+    "type": "section",
+    "change_type": "removed",
+    "tag": "REMOVED_BY_SOURCE_20261102"
+  },
+  {
+    "source": "7320",
+    "source_dataset": "7320",
+    "source_date": "2026-11-02",
+    "name": "臺9戊線3.94K(森永所)至9.92K壽卡休息亭區間測速",
+    "city": "臺東縣",
+    "lat": 22.277948,
+    "lng": 120.86456,
+    "direct": "雙向測速科技執法",
+    "limit_kph": 40,
+    "type": "section",
+    "change_type": "removed",
+    "tag": "REMOVED_BY_SOURCE_20261102"
+  }
+]
