@@ -1,7 +1,7 @@
 import '../models/camera.dart';
 import '../settings/app_settings.dart';
 
-final _freewayRe = RegExp(r'國道');
+final _freewayRe = RegExp(r'國道|高速公路(?!口)');
 final _expressRe = RegExp(r'快速道路|快速公路');
 final _slowRe = RegExp(r'慢車道|外側|機慢車');
 final _fastLaneRe = RegExp(r'快車道');
@@ -27,13 +27,14 @@ class CameraFlags {
 }
 
 CameraFlags cameraFlags(Camera cam) {
-  final text = '${cam.road ?? ''}${cam.city ?? ''}';
-  final freeway = cam.source == CameraSource.freeway13940 || _freewayRe.hasMatch(text);
-  final expressway = _expressRe.hasMatch(text);
-  final slowLane = _slowRe.hasMatch(text);
-  final fastLane = _fastLaneRe.hasMatch(text) && !slowLane;
-  final underBridge = _underRe.hasMatch(text);
-  final namedElevated = _elevatedRe.hasMatch(text) && !underBridge;
+  final place = '${cam.road ?? ''}${cam.city ?? ''}';
+  final lanes = '$place${cam.direct}';
+  final freeway = cam.source == CameraSource.freeway13940 || _freewayRe.hasMatch(place);
+  final expressway = _expressRe.hasMatch(place);
+  final slowLane = _slowRe.hasMatch(lanes);
+  final fastLane = _fastLaneRe.hasMatch(lanes) && !slowLane;
+  final underBridge = _underRe.hasMatch(place);
+  final namedElevated = _elevatedRe.hasMatch(place) && !underBridge;
   final elevated = namedElevated || freeway || expressway;
   return CameraFlags(
     freeway: freeway,

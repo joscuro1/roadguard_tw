@@ -4,7 +4,7 @@ import 'package:google_fonts/google_fonts.dart';
 import '../location/drive_service.dart';
 import 'theme.dart';
 
-const appVersion = '1.3.28';
+const appVersion = '1.3.29';
 
 const _datasets = ['NPA 7320', 'NPA 13940', '臺中市 83881', '公路局 105021'];
 
@@ -96,6 +96,7 @@ class AboutScreen extends StatelessWidget {
                 Text('Version $appVersion', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: Rg.text)),
                 const SizedBox(height: 6),
                 Text(
+                  '1.3.29 the vehicle you pick is the filter. Car skips slow lanes. Motorcycle skips 國道. Scooter also skips expressways and the fast lane.\n'
                   '1.3.28 臺9戊線 森永 3.94K–壽卡 9.92K is off the list. 台15 鳳鼻尾 stays one strip.\n'
                   '1.3.27 official 7320 list of 29 Oct: two Kaohsiung poles added, 三民區大中一路/鼎中路口 is gone.\n'
                   '1.3.26 one-way poles follow the official direction. Average-speed ranges stay off the HUD. A freeway row on the same pole is not a second alert.\n'

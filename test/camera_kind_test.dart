@@ -8,6 +8,7 @@ Camera _cam({
   required CameraSource source,
   String? road,
   CameraKind? kind,
+  String direct = '',
 }) {
   return Camera(
     id: 't',
@@ -21,6 +22,7 @@ Camera _cam({
     source: source,
     updatedAt: '2025-11-28',
     kind: kind,
+    direct: direct,
   );
 }
 
@@ -74,6 +76,51 @@ void main() {
     expect(cameraFlags(plain).expressway, isFalse);
     expect(cameraFlags(plain).slowLane, isFalse);
     expect(cameraAllowed(plain, VehicleMode.car, false), isTrue);
+  });
+
+  test('each vehicle skips only what its card says', () {
+    final connector = _cam(
+      source: CameraSource.npa7320,
+      road: '高速公路接金福路之高架聯絡道北上（離金福路出口500公尺處)',
+    );
+    final mouth = _cam(
+      source: CameraSource.npa7320,
+      road: '三商街高速公路口機慢車專用道往南415公尺處',
+    );
+    final towardFreeway = _cam(
+      source: CameraSource.npa7320,
+      road: '中正東路與橫湳路口',
+      direct: '往國道二號方向',
+    );
+    final laneInDirect = _cam(
+      source: CameraSource.npa7320,
+      road: '台31線近6K處(高鐵北路三段與中正東路二段口)',
+      direct: '往高鐵方向(快、慢車道)',
+    );
+    final express = _cam(source: CameraSource.npa7320, road: '台78線快速公路29k+400m處');
+    final fast = _cam(source: CameraSource.npa7320, road: '東大路一段與科園路口(快車道)');
+
+    expect(cameraFlags(connector).freeway, isTrue);
+    expect(cameraFlags(mouth).freeway, isFalse);
+    expect(cameraFlags(mouth).slowLane, isTrue);
+    expect(cameraFlags(towardFreeway).freeway, isFalse);
+    expect(cameraFlags(laneInDirect).slowLane, isTrue);
+
+    for (final cam in [connector, mouth, towardFreeway, laneInDirect, express, fast]) {
+      expect(cameraAllowed(cam, VehicleMode.full, false), isTrue, reason: cam.road);
+    }
+    expect(cameraAllowed(connector, VehicleMode.car, false), isTrue);
+    expect(cameraAllowed(connector, VehicleMode.motorcycle, false), isFalse);
+    expect(cameraAllowed(connector, VehicleMode.scooter, false), isFalse);
+    expect(cameraAllowed(mouth, VehicleMode.car, false), isFalse);
+    expect(cameraAllowed(mouth, VehicleMode.motorcycle, false), isTrue);
+    expect(cameraAllowed(towardFreeway, VehicleMode.motorcycle, false), isTrue);
+    expect(cameraAllowed(laneInDirect, VehicleMode.car, false), isFalse);
+    expect(cameraAllowed(express, VehicleMode.motorcycle, false), isTrue);
+    expect(cameraAllowed(express, VehicleMode.scooter, false), isFalse);
+    expect(cameraAllowed(fast, VehicleMode.car, false), isTrue);
+    expect(cameraAllowed(fast, VehicleMode.motorcycle, false), isTrue);
+    expect(cameraAllowed(fast, VehicleMode.scooter, false), isFalse);
   });
 
   test('car alerts a normal pole in your direction and not the other way', () {
