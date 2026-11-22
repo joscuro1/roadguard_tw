@@ -1,0 +1,22 @@
+{
+  "latest": {
+    "date": "2026-11-21",
+    "sha256": "093710f149e3649abce188abaa094c5c2905b9c8062beb419dbfd4d9634c502a",
+    "rows": 1909,
+    "file": "dl/npa_7320_live_20261121.csv"
+  },
+  "snapshots": [
+    {
+      "date": "2026-11-04",
+      "sha256": "1eb498f56ecc5e732122aaedf3216a9ec117d03ae45e12c9e10e1f8e49170d77",
+      "rows": 1893,
+      "file": "dl/npa_7320_live_20261121_rollback_sample.csv"
+    },
+    {
+      "date": "2026-11-21",
+      "sha256": "093710f149e3649abce188abaa094c5c2905b9c8062beb419dbfd4d9634c502a",
+      "rows": 1909,
+      "file": "dl/npa_7320_live_20261121.csv"
+    }
+  ]
+}

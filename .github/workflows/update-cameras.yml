@@ -7,6 +7,7 @@ on:
 
 permissions:
   contents: write
+  pull-requests: write
 
 jobs:
   ingest:
@@ -16,15 +17,51 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: python tools/ingest/fetch.py && python tools/ingest/map_cameras.py
-      - name: Commit cameras.json if changed
+      - name: Fetch 7320 and refuse a rolled-back file
+        id: guard
+        run: |
+          set -e
+          try_guard() {
+            python tools/ingest/fetch.py
+            if python tools/ingest/source_guard.py tools/ingest/raw/npa_7320.csv; then
+              return 0
+            fi
+            return 1
+          }
+          if try_guard; then
+            echo "ok=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          echo "rollback on first download, re-fetch once"
+          if try_guard; then
+            echo "ok=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          echo "來源回滾，未套用"
+          echo "ok=false" >> "$GITHUB_OUTPUT"
+      - name: Rebuild cameras.json for review
+        if: steps.guard.outputs.ok == 'true'
+        run: |
+          python tools/ingest/map_cameras.py
+          python tools/ingest/apply_115.py tools/ingest/raw/npa_7320.csv
+      - name: Open a review PR instead of committing main
+        if: steps.guard.outputs.ok == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add app/src/main/assets/cameras.json
-          if git diff --cached --quiet; then
+          if git diff --quiet -- app/src/main/assets/cameras.json build/import_gate_report_rekeyed_20261118.csv; then
             echo "cameras.json unchanged"
-          else
-            git commit -m "Update official camera dump"
-            git push
+            exit 0
           fi
+          day=$(date -u +%Y%m%d)
+          branch="ingest/7320-${day}"
+          git checkout -b "$branch"
+          git add app/src/main/assets/cameras.json
+          git add -f build/import_gate_report_rekeyed_20261118.csv
+          git commit -m "Review the official camera update"
+          git push -u origin "$branch"
+          gh pr create --base main --head "$branch" \
+            --title "Review 7320 camera update ${day}" \
+            --body "Owner review only. This does not change main until it is merged. A source file that matches an older snapshot is not applied."
